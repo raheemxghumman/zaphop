@@ -5,7 +5,13 @@
   "license": "MIT",
   "type": "module",
   "description": "Copy here. Hop there. Text and files between all your devices.",
-  "workspaces": ["packages/*", "apps/web", "apps/desktop", "apps/extension", "apps/android"],
+  "workspaces": [
+    "packages/*",
+    "apps/web",
+    "apps/desktop",
+    "apps/extension",
+    "apps/android"
+  ],
   "scripts": {
     "dev": "npm run dev -w @zaphop/web",
     "build": "npm run build -w @zaphop/web",
@@ -15,5 +21,8 @@
     "db:push": "node scripts/db-push.mjs",
     "fn:deploy": "node scripts/deploy-function.mjs",
     "web:deploy": "node scripts/deploy-web.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.121.0"
   }
 }
