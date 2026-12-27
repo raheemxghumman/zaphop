@@ -6,3 +6,4 @@ export * from './crypto';
 export * from './transfer';
 export * from './client';
 export * from './format';
+export * from './config';

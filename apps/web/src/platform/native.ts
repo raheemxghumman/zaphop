@@ -1,0 +1,34 @@
+import type { FileInfo, SavedFile } from '@zaphop/core';
+
+/** What the Electron preload script exposes. See apps/desktop/src/preload.ts. */
+export interface DesktopBridge {
+  version: string;
+  deviceName: string;
+  writeClipboard(text: string): Promise<boolean>;
+  onClipboard(fn: (text: string) => void): void;
+  sink: {
+    open(id: string, files: FileInfo[]): Promise<void>;
+    write(id: string, file: number, offset: number, data: Uint8Array): Promise<void>;
+    finish(id: string): Promise<SavedFile[]>;
+    abort(id: string): Promise<void>;
+  };
+  notify(title: string, body: string): void;
+  reveal(path: string): void;
+  openPath(path: string): void;
+  onOpenFiles(fn: (files: { name: string; path: string; size: number }[]) => void): void;
+  readFile(path: string): Promise<File>;
+  busy(on: boolean): void;
+  getSettings(): Promise<DesktopSettings>;
+  setSettings(s: Partial<DesktopSettings>): Promise<DesktopSettings>;
+  pickFolder(): Promise<DesktopSettings>;
+  offline: { start(): Promise<OfflineInfo>; stop(): Promise<void>; onEvent(fn: (e: OfflineEvent) => void): void; publish(text: string): void };
+}
+export interface DesktopSettings { startWithWindows: boolean; folder: string; paused: boolean }
+export interface OfflineInfo { ssid: string | null; password: string | null; url: string; error?: string }
+export type OfflineEvent = { type: 'text'; text: string } | { type: 'file'; name: string; path: string; size: number };
+
+declare global {
+  interface Window { zaphopDesktop?: DesktopBridge }
+}
+export const desktop = window.zaphopDesktop;
+export const embedded = !!desktop || !!(window as any).Capacitor?.isNativePlatform?.();

@@ -10,6 +10,7 @@ PLAN*.md
 # Dependencies and builds
 node_modules/
 dist/
+dist-embedded/
 release/
 *.tsbuildinfo
 .netlify/
@@ -29,3 +30,4 @@ apps/android/android/app/src/main/assets/public/
 
 .DS_Store
 *.log
+.shots/

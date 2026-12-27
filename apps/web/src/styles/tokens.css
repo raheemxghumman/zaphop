@@ -1,0 +1,46 @@
+/* ZapHop design tokens.
+   Cobalt and volt come from the brand scene: a cobalt keyboard, a volt rabbit. */
+:root {
+  --volt: #ffd91a;
+  --volt-deep: #dba900;
+  --cobalt: #2b3bff;
+  --cobalt-deep: #1b27c4;
+  --ink: #0a0d2c;
+  --red: #e5372b;
+  --green: #0c9c68;
+
+  --bg: #eef1ff;
+  --surface: #ffffff;
+  --sunk: #e2e7ff;
+  --line: #cfd6fb;
+  --text: #0a0d2c;
+  --muted: #545b86;
+  --link: #2433e6;
+  --field-a: #dfe5ff;
+  --field-b: #c4cdfb;
+  --key-side: #b9c3f5;
+
+  --display: 'Gabarito Variable', system-ui, sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+  --r-s: 10px;
+  --r: 16px;
+  --r-l: 24px;
+  --hop: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0a0d2c;
+  --surface: #14183f;
+  --sunk: #0f1235;
+  --line: #2a3070;
+  --text: #f1f3ff;
+  --muted: #a3abdc;
+  --link: #a9b4ff;
+  --red: #ff7568;
+  --green: #3ddc9b;
+  --field-a: #1a2058;
+  --field-b: #262e78;
+  --key-side: #080a24;
+  color-scheme: dark;
+}
