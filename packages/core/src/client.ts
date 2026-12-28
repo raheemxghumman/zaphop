@@ -17,6 +17,8 @@ import {
 
 export const RELAY_MAX = 50 * 1024 * 1024 - 1024;
 const HISTORY_MAX = 200;
+/** Text that could not be sent for a day is no longer sent by itself. */
+const WAIT_MAX = 24 * 3600_000;
 
 /** What each platform must provide. */
 export interface Platform {
@@ -67,6 +69,7 @@ export class HopClient {
   private retries = new Map<string, () => void>();
   private pulling = false;
   private pullAgain = false;
+  private flushing = false;
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
   private peersTimer: ReturnType<typeof setTimeout> | undefined;
   /** The last text ZapHop itself put in the clipboard, so it is not echoed. */
@@ -99,7 +102,7 @@ export class HopClient {
     this.set({
       prefs: { ...DEFAULT_PREFS, ...prefs },
       // Anything that was mid-flight when the app closed did not survive.
-      entries: (entries ?? []).map((e) => (['done', 'failed', 'canceled'].includes(e.status) ? e : { ...e, status: 'failed', error: 'lost' })),
+      entries: (entries ?? []).map((e) => (['done', 'failed', 'canceled', 'waiting'].includes(e.status) ? e : { ...e, status: 'failed', error: 'lost' })),
     });
     if (!me) return this.set({ phase: 'new' });
     const cached = await store.get<ServerState>('server');
@@ -129,6 +132,7 @@ export class HopClient {
     }
     this.connect();
     void this.pull();
+    void this.flush();
   }
 
   private connect() {
@@ -138,6 +142,7 @@ export class HopClient {
       this.set({ live });
       if (!live) return;
       void this.pull();
+      void this.flush();
       // Realtime can drop events while waking up, so look again shortly after.
       setTimeout(() => void this.beat(), 4000);
     });
@@ -149,6 +154,7 @@ export class HopClient {
     if (!this.me) return;
     try {
       if ((await this.api.touch()) > 0) void this.pull();
+      void this.flush();
     } catch (e) {
       if ((e as HopError).code === 'bad_token') await this.wipe(true);
     }
@@ -256,7 +262,8 @@ export class HopClient {
     return { id: null, name: to ? `${others.length} devices` : space.kind === 'personal' ? 'All my devices' : space.name, kind: 'browser' };
   }
 
-  async sendText(text: string, opts: { space?: string; to?: string[]; auto?: boolean } = {}) {
+  /** Without internet the text is kept, and `flush` sends it later. */
+  async sendText(text: string, opts: { space?: string; to?: string[]; auto?: boolean } = {}): Promise<'sent' | 'waiting'> {
     if (!text.trim()) throw new HopError('empty');
     const space = opts.space ? this.space(opts.space) : this.home;
     if (!space) throw new HopError('offline');
@@ -269,12 +276,40 @@ export class HopClient {
     try {
       await this.api.send(text, { ...opts, space: space.id });
       this.patch(id, { status: 'done' });
+      return 'sent';
     } catch (e) {
       const err = toHopError(e);
+      if (err.code === 'offline') {
+        // Of the things copied while offline, only the latest is still wanted.
+        if (opts.auto) this.set({ entries: this.snap.entries.filter((x) => !(x.status === 'waiting' && x.auto)) });
+        this.patch(id, { status: 'waiting', to: opts.to });
+        return 'waiting';
+      }
       this.patch(id, { status: 'failed', error: err.code });
       this.retries.set(id, () => { this.removeEntry(id); void this.sendText(text, opts).catch(() => {}); });
       throw err;
     }
+  }
+
+  /** Sends text that was waiting for the internet, oldest first. */
+  private async flush() {
+    if (this.flushing) return;
+    this.flushing = true;
+    try {
+      for (const e of this.snap.entries.filter((x) => x.status === 'waiting').reverse()) {
+        if (Date.now() - e.at > WAIT_MAX) { this.patch(e.id, { status: 'failed', error: 'offline' }); continue; }
+        if (!this.snap.entries.some((x) => x.id === e.id)) continue; // removed meanwhile
+        try {
+          this.patch(e.id, { status: 'moving' });
+          await this.api.send(e.text!, { space: e.spaceId, to: e.to, auto: e.auto });
+          this.patch(e.id, { status: 'done' });
+        } catch (err) {
+          const { code } = toHopError(err);
+          if (code === 'offline') { this.patch(e.id, { status: 'waiting' }); return; }
+          this.patch(e.id, { status: 'failed', error: code });
+        }
+      }
+    } finally { this.flushing = false; }
   }
 
   /** Lists text that a background service already received and delivered. */

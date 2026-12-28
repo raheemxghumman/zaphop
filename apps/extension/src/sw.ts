@@ -106,7 +106,8 @@ async function send(text: string | undefined) {
   await ready;
   if (hop.snapshot.phase !== 'ready' || (hop.home?.members.length ?? 0) < 2) return say('Add another device first', 'Click the ZapHop icon to connect one.');
   if (!text?.trim()) return say('Nothing copied', 'Copy some text and try again.');
-  await hop.sendText(text).then(() => {
+  await hop.sendText(text).then((r) => {
+    if (r === 'waiting') return say('No internet', 'It sends by itself when you’re back online.');
     void chrome.action.setBadgeText({ text: '✓' });
     setTimeout(() => void chrome.action.setBadgeText({ text: '' }), 1800);
   }, (e) => say('Not sent', toHopError(e).message));

@@ -7,6 +7,7 @@ import { hop, takeOver, useHop, usePaused } from '../lib/hop';
 import { sendHome } from '../lib/send';
 import { repaintOnReturn } from '../lib/repaint';
 import { switchTheme, useDark } from '../lib/theme';
+import { useOnline } from '../lib/online';
 import { android } from '../platform/android';
 import { desktop, embedded } from '../platform/native';
 import { oops, toast, Toasts } from '../ui/bits';
@@ -22,11 +23,13 @@ const TABS: { to: string; icon: IconName; label: string }[] = [
   { to: '/app', icon: 'hop', label: 'Send' }, { to: '/app/people', icon: 'devices', label: 'Devices' }, { to: '/app/settings', icon: 'gear', label: 'Settings' }];
 
 export default function Shell() {
-  const { phase, live, server } = useHop();
+  const { phase, live: linked, server } = useHop();
   const paused = usePaused();
   const go = useNavigate();
   const { pathname } = useLocation();
   const dark = useDark();
+  const online = useOnline();
+  const live = linked && online; // the link itself notices a lost connection late
   const ready = phase === 'ready';
 
   useEffect(() => hop.on((e) => {
@@ -77,7 +80,7 @@ export default function Shell() {
           ))}
         </nav>
         <div className="side-end">
-          <p className="link-state" role="status"><i className={live ? 'dot on' : 'dot'} /><span><b>{server!.device.name}</b>{live ? 'Connected' : 'Reconnecting…'}</span></p>
+          <p className="link-state" role="status"><i className={live ? 'dot on' : 'dot'} /><span><b>{server!.device.name}</b>{live ? 'Connected' : online ? 'Reconnecting…' : 'No internet'}</span></p>
           <button className="btn small square" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={(e: MouseEvent) => switchTheme(dark ? 'light' : 'dark', e)}><Icon name={dark ? 'sun' : 'moon'} size={18} /></button>
         </div>
       </aside>

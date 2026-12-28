@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { fly } from '../lib/fly';
 import { hop, useHop } from '../lib/hop';
+import { useOnline } from '../lib/online';
 import { kindLabel } from '../platform/detect';
 import { oops } from '../ui/bits';
 import { Icon } from '../ui/icons';
@@ -15,7 +16,8 @@ const remembered = () => { try { return localStorage.getItem('zaphop-space'); } 
 const title = (e: Entry) => e.text ?? (e.files?.length === 1 ? e.files[0]!.name : `${e.files?.length} files`);
 
 export default function Home() {
-  const { server, entries, prefs } = useHop();
+  const { server, entries, prefs, live: linked } = useHop();
+  const live = useOnline() && linked;
   const [spaceId, setSpaceId] = useState(remembered);
   const [to, setTo] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -64,7 +66,7 @@ export default function Home() {
                 <Icon name="devices" size={30} weight={target ? 'light' : 'duotone'} /><span><b>Everyone</b><small>{others.length} devices</small></span>
               </button>
             )}
-            <AnimatePresence initial={false}>{others.map((m) => <Tile key={m.id} m={m} on={target === m.id || (!target && others.length === 1)} soft={!target && others.length > 1} entries={entries} onPick={() => setTo(m.id === target ? null : m.id)} />)}</AnimatePresence>
+            <AnimatePresence initial={false}>{others.map((m) => <Tile key={m.id} m={live ? m : { ...m, online: false }} on={target === m.id || (!target && others.length === 1)} soft={!target && others.length > 1} entries={entries} onPick={() => setTo(m.id === target ? null : m.id)} />)}</AnimatePresence>
           </div>
         ) : (
           <div className="first">

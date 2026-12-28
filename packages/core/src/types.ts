@@ -106,6 +106,8 @@ export interface Entry {
   status: EntryStatus;
   text?: string;
   auto?: boolean;
+  /** Chosen devices, kept while text waits for the internet. */
+  to?: string[];
   files?: SavedFile[];
   size?: number;
   moved?: number;

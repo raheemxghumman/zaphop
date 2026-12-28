@@ -64,6 +64,22 @@ try {
   await laptop.locator('.feed .in a', { hasText: 'example.com/menu' }).waitFor({ timeout: 15000 });
   ok('text goes back, and links are clickable');
 
+  // Without internet, text waits. It goes out once, by itself.
+  await phone.context().setOffline(true);
+  await phone.locator('.link-state', { hasText: 'No internet' }).waitFor({ timeout: 5000 });
+  await phone.getByLabel('Text to send').fill('Written in the lift');
+  await phone.getByRole('button', { name: 'Send', exact: true }).click();
+  await phone.locator('.feed .out', { hasText: 'Written in the lift' }).getByText('Sends by itself').waitFor({ timeout: 15000 });
+  assert.equal(await laptop.getByText('Written in the lift').count(), 0);
+  await snap(phone, 'waiting-m');
+  t = Date.now();
+  await phone.context().setOffline(false);
+  await laptop.locator('.feed .in', { hasText: 'Written in the lift' }).waitFor({ timeout: 20000 });
+  ok('text written without internet is sent when it returns', `${Date.now() - t} ms`);
+  await phone.waitForTimeout(4500);
+  assert.equal(await laptop.locator('.feed .in', { hasText: 'Written in the lift' }).count(), 1);
+  assert.equal(await phone.getByText('Sends by itself').count(), 0);
+
   // Larger than the relay allows, so it can only have gone directly.
   const big = make('holiday video.mp4', 80 * 1024 * 1024);
   const small = make('notes.pdf', 300_000);
