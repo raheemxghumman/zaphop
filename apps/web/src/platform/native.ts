@@ -5,6 +5,8 @@ export interface DesktopBridge {
   version: string;
   deviceName: string;
   writeClipboard(text: string): Promise<boolean>;
+  /** Copies received files, so they paste into folders, chats and documents. */
+  copyFiles(paths: string[]): Promise<boolean>;
   onClipboard(fn: (text: string) => void): void;
   sink: {
     open(id: string, files: FileInfo[]): Promise<void>;

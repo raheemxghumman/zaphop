@@ -67,11 +67,11 @@ export function Toggle({ label, hint, on, onChange }: { label: string; hint?: st
   );
 }
 
-export function CopyButton({ text, label = 'Copy', className = 'btn' }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, copy, label = 'Copy', className = 'btn' }: { text?: string; copy?: () => Promise<boolean>; label?: string; className?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button className={className} onClick={async () => {
-      if (!(await hop.copy(text))) return toast('Copying was blocked. Select the text and copy it yourself.', { tone: 'bad' });
+      if (!(await (copy ? copy() : hop.copy(text!)))) return toast(copy ? 'That couldn’t be copied. The file may have been moved or deleted.' : 'Copying was blocked. Select the text and copy it yourself.', { tone: 'bad' });
       setDone(true);
       setTimeout(() => setDone(false), 1600);
     }}><Icon name={done ? 'check' : 'copy'} />{done ? 'Copied' : label}</button>

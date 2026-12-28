@@ -15,3 +15,6 @@ export function restore() {
   else if (text) ps(`[Windows.Forms.Clipboard]::SetText([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:ZH_KEPT)))`, text);
   else ps('[Windows.Forms.Clipboard]::Clear()');
 }
+
+/** Copied files, and the size of a copied picture. */
+export const clipboardNow = () => JSON.parse(ps(`$i=[Windows.Forms.Clipboard]::GetImage(); ConvertTo-Json -Compress @{ files=@([Windows.Forms.Clipboard]::GetFileDropList()); image=$(if($i){"$($i.Width)x$($i.Height)"}else{''}) }`));

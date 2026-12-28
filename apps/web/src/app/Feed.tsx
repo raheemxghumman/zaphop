@@ -86,13 +86,13 @@ function FileRow({ e }: { e: Entry }) {
       <p className="filename"><Icon name={n === 1 && first!.type.startsWith('image/') ? 'image' : 'file'} size={28} weight="duotone" /><span><b>{n === 1 ? first!.name : `${n} files`}</b><small>{state || bytes(e.size ?? 0)}</small></span></p>
       {busy && <div className="bar" role="progressbar" aria-valuenow={Math.round(part * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${part})` }} /></div>}
       {e.status === 'failed' && <p className="error">{new HopError(e.error ?? '').message}</p>}
-      <div className="row">
+      <div className={first?.path ? 'row three' : 'row'}>
         {e.status === 'asking' && e.dir === 'in' && <>
           <button className="btn primary small" onClick={() => hop.accept(e.id)}>Accept</button>
           <button className="btn small" onClick={() => hop.decline(e.id)}>Decline</button></>}
         {(busy || (e.status === 'asking' && e.dir === 'out')) && <button className="btn small" onClick={() => hop.cancel(e.id)}>Cancel</button>}
         {e.status === 'done' && e.dir === 'in' && (first?.path
-          ? <><button className="btn primary small" onClick={() => desktop?.openPath(first.path!)}>Open</button><button className="btn small" onClick={() => desktop?.reveal(first.path!)}>Show in folder</button></>
+          ? <><button className="btn primary small" onClick={() => desktop?.openPath(first.path!)}>Open</button><CopyButton className="btn small" copy={() => desktop!.copyFiles(e.files!.map((f) => f.path!))} /><button className="btn small" title="Show in folder" aria-label="Show in folder" onClick={() => desktop?.reveal(first.path!)}>Folder</button></>
           : first?.uri
           ? <><button className="btn primary small" onClick={() => void android!.open(first).catch(() => toast('No app on this phone opens that. It’s in Download, ZapHop.'))}>Open</button><button className="btn small" onClick={() => void android!.share(e.files!)}><Icon name="share" />Share</button></>
           : <button className="btn primary small" onClick={async () => { if (!(await saveFiles(e.files!))) toast('That file is no longer on this device. Ask for it again.', { tone: 'bad' }); }}><Icon name="download" />Save</button>)}

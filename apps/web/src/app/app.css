@@ -61,3 +61,5 @@ form { display: grid; gap: 1rem; width: 100%; } form .btn:not(.wide) { justify-s
   .sheet { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 26px 26px 0 0; max-height: 92dvh; border-width: 1px 0 0; } .sheet[open] { animation-name: sheet-up; } @keyframes sheet-up { from { transform: translateY(100%); } } .sheet-body { padding-bottom: calc(1.6rem + env(safe-area-inset-bottom)); }
   .toasts { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
 }
+/* Open, Copy, Folder and the cross stay on one line in the narrow list. */
+.row.three { gap: 0.4rem; } .row.three .btn .icon { display: none; }

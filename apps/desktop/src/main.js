@@ -9,7 +9,7 @@ import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage,
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { watchClipboard, writeClipboard } from './clipboard.js';
+import { copyFiles, watchClipboard, writeClipboard } from './clipboard.js';
 import * as offline from './offline.js';
 import { ORIGIN, serveApp, shareFile } from './protocol.js';
 import { loadSettings, saveSettings, settings } from './settings.js';
@@ -146,6 +146,7 @@ const handle = (name, fn) => ipcMain.handle(name, (e, ...args) => {
 const publicSettings = () => ({ startWithWindows: settings.startWithWindows, folder: settings.folder, paused: settings.paused });
 
 handle('clipboard:write', (text) => writeClipboard(String(text)));
+handle('clipboard:files', (paths) => (Array.isArray(paths) && paths.length > 0 && paths.every(sinks.isOurs) ? copyFiles(paths.map((p) => path.normalize(p))) : false));
 handle('sink:open', (id, files) => sinks.open(id, files));
 handle('sink:write', (id, file, offset, data) => sinks.write(id, file, offset, data));
 handle('sink:finish', (id) => sinks.finish(id));

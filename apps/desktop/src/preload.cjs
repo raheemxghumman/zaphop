@@ -8,6 +8,7 @@ const about = ipcRenderer.sendSync('about');
 contextBridge.exposeInMainWorld('zaphopDesktop', {
   ...about,
   writeClipboard: call('clipboard:write'),
+  copyFiles: call('clipboard:files'),
   onClipboard: listen('clipboard'),
   sink: { open: call('sink:open'), write: call('sink:write'), finish: call('sink:finish'), abort: call('sink:abort') },
   notify: call('notify'),

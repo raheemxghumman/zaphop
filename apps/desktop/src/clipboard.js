@@ -1,4 +1,6 @@
-import { clipboard } from 'electron';
+import { app, clipboard } from 'electron';
+import { execFile } from 'node:child_process';
+import path from 'node:path';
 
 let last = '';
 
@@ -39,3 +41,10 @@ export async function writeClipboard(text) {
   last = text; // do not send it straight back
   try { await clipboard.writeText(text); return true; } catch { return false; }
 }
+
+const helper = () => path.join(app.isPackaged ? path.join(process.resourcesPath, 'native') : path.join(app.getAppPath(), 'native/bin'), 'zaphop-copy.exe');
+
+/** Copies files like Explorer does. Electron cannot do this itself, so a small program does. */
+export const copyFiles = (paths) => new Promise((done) => {
+  execFile(helper(), paths, { windowsHide: true, timeout: 15_000 }, (error) => done(!error));
+});
