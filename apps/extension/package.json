@@ -1,6 +1,6 @@
 {
   "name": "@zaphop/extension",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "ZapHop for Chrome, Edge, Brave and Arc.",

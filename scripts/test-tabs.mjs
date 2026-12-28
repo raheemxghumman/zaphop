@@ -18,8 +18,12 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].map(async ([name,
     await tab('Send').waitFor({ timeout: 15000 });
     await p.waitForTimeout(800);
     const settle = async (what) => {
-      await p.waitForTimeout(700);
-      const s = await visible(p), fine = s.opacity === 1 && s.views === 1 && s.fromTop >= 0;
+      // A busy computer may fade slowly, which is fine. Staying faded, or ever being invisible, is not.
+      const from = Date.now(); let s, lowest = 1;
+      const good = () => s.opacity === 1 && s.views === 1 && s.fromTop >= 0;
+      do { await p.waitForTimeout(100); s = await visible(p); if (s.opacity >= 0) lowest = Math.min(lowest, s.opacity); } while (!good() && Date.now() - from < 5000);
+      const took = Date.now() - from, fine = good() && lowest >= 0.4;
+      s.lowest = lowest; if (took > 700) console.log(`     ${name} took ${took} ms`);
       if (!fine) bad++;
       console.log(fine ? 'ok  ' : 'FAIL', name, what, fine ? '' : JSON.stringify(s));
       if (!fine) { await p.locator('.side-end button').click(); await p.waitForTimeout(900); console.log('     after switching the theme:', JSON.stringify(await visible(p))); }

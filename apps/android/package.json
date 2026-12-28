@@ -1,6 +1,6 @@
 {
   "name": "@zaphop/android",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "description": "ZapHop for Android: the shared interface plus a small native layer.",
   "scripts": {
