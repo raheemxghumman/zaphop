@@ -6,6 +6,7 @@ import { takeShared } from '../lib/intake';
 import { hop, takeOver, useHop, usePaused } from '../lib/hop';
 import { sendHome } from '../lib/send';
 import { switchTheme, useDark } from '../lib/theme';
+import { android } from '../platform/android';
 import { desktop, embedded } from '../platform/native';
 import { oops, toast, Toasts } from '../ui/bits';
 import { Icon, Mark, type IconName } from '../ui/icons';
@@ -41,7 +42,7 @@ export default function Shell() {
   useEffect(() => {
     if (!ready) return;
     void takeShared().then((s) => (s.files.length || s.text) && sendHome(s.files, s.text));
-    desktop?.onOpenFiles((list) => void Promise.all(list.map(async (f) => new File([await (await fetch(f.path)).blob()], f.name))).then((f) => sendHome(f), oops));
+    (desktop ?? android)?.onOpenFiles((list: { name: string; path: string; type?: string }[]) => void Promise.all(list.map(async (f) => new File([await (await fetch(f.path)).blob()], f.name, { type: f.type }))).then((f) => sendHome(f), oops));
   }, [ready]);
 
   if (phase === 'loading') return <div className="splash"><Mark size={56} /></div>;

@@ -165,7 +165,7 @@ export class HopClient {
 
   /** Call when a phone hides the app, so senders use notifications instead. */
   sleep() {
-    if (!this.me || !this.platform.sleepsInBackground || this.outgoing.size || this.incoming.size) return;
+    if (!this.me || !this.platform.sleepsInBackground || this.transferring) return;
     const { url, key } = this.api.options;
     void fetch(`${url}/rest/v1/rpc/zh_away`, {
       method: 'POST', keepalive: true,
@@ -181,7 +181,7 @@ export class HopClient {
     clearInterval(this.heart);
     this.set({ live: false });
   }
-  resume() { if (this.me) void this.start(); }
+  resume() { if (this.me && !this.inbox) void this.start(); }
 
   async refresh() {
     const server = await this.api.state();
@@ -276,6 +276,16 @@ export class HopClient {
       throw err;
     }
   }
+
+  /** Lists text that a background service already received and delivered. */
+  adopt(items: InboxItem[]) {
+    for (const it of items) {
+      this.put({ id: it.id, dir: 'in', kind: it.kind, spaceId: it.spaceId, peer: it.from, at: Date.parse(it.createdAt), status: 'done', text: it.body ?? '', auto: it.auto });
+    }
+  }
+
+  /** A file is on its way in or out. */
+  get transferring() { return this.outgoing.size + this.incoming.size > 0; }
 
   /** Called by platforms that can watch the clipboard. */
   clipboardChanged(text: string) {
@@ -482,7 +492,7 @@ export class HopClient {
     this.platform.notify?.(`${sender.person ?? sender.name} wants to send ${files.length === 1 ? 'a file' : `${files.length} files`}`, files[0]?.name ?? '');
   }
 
-  private awake() { this.platform.keepAwake?.(this.outgoing.size + this.incoming.size > 0); }
+  private awake() { this.platform.keepAwake?.(this.transferring); }
 
   accept(id: string) {
     const t = this.incoming.get(id);

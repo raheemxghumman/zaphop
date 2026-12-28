@@ -1,0 +1,13 @@
+{
+  "name": "@zaphop/android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZapHop for Android: the shared interface plus a small native layer.",
+  "scripts": {
+    "web": "npm run build -w @zaphop/web -- --mode embedded",
+    "sync": "npm run web && cap copy android",
+    "apk": "npm run sync && node scripts/apk.mjs"
+  },
+  "dependencies": { "@capacitor/android": "^9.2.1", "@capacitor/core": "^9.2.1" },
+  "devDependencies": { "@capacitor/cli": "^9.2.1" }
+}

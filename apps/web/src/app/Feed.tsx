@@ -5,6 +5,7 @@ import { hop, useHop } from '../lib/hop';
 import { saveFiles } from '../platform/files';
 import { desktop } from '../platform/native';
 import { Icon } from '../ui/icons';
+import { android } from '../platform/android';
 import { CopyButton, toast } from '../ui/bits';
 import { Segmented } from '../ui/Segmented';
 
@@ -92,6 +93,8 @@ function FileRow({ e }: { e: Entry }) {
         {(busy || (e.status === 'asking' && e.dir === 'out')) && <button className="btn small" onClick={() => hop.cancel(e.id)}>Cancel</button>}
         {e.status === 'done' && e.dir === 'in' && (first?.path
           ? <><button className="btn primary small" onClick={() => desktop?.openPath(first.path!)}>Open</button><button className="btn small" onClick={() => desktop?.reveal(first.path!)}>Show in folder</button></>
+          : first?.uri
+          ? <><button className="btn primary small" onClick={() => void android!.open(first).catch(() => toast('No app on this phone opens that. It’s in Download, ZapHop.'))}>Open</button><button className="btn small" onClick={() => void android!.share(e.files!)}><Icon name="share" />Share</button></>
           : <button className="btn primary small" onClick={async () => { if (!(await saveFiles(e.files!))) toast('That file is no longer on this device. Ask for it again.', { tone: 'bad' }); }}><Icon name="download" />Save</button>)}
         {['failed', 'canceled'].includes(e.status) && hop.canRetry(e.id) && <button className="btn small" onClick={() => hop.retry(e.id)}><Icon name="retry" />Try again</button>}
         {!busy && e.status !== 'asking' && <button className="textlink quiet" aria-label="Remove from the list" onClick={() => hop.removeEntry(e.id)}><Icon name="close" size={17} /></button>}

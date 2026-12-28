@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { hop } from '../lib/hop';
 import { codeFrom } from '../lib/share';
 import { suggestedName, kind } from '../platform/detect';
+import { android } from '../platform/android';
 import { desktop } from '../platform/native';
 import { Mark } from '../ui/icons';
 import { useAction } from '../ui/bits';
@@ -12,6 +13,7 @@ import { Scanner } from './Scanner';
 /** First run. One field, already filled in. */
 export default function Welcome({ then }: { then?: () => void }) {
   const [name, setName] = useState(desktop?.deviceName || suggestedName[kind]);
+  useEffect(() => { void android?.info().then((i) => setName(i.name)); }, []);
   const [how, setHow] = useState<'fresh' | 'code' | 'account'>('fresh');
   const [code, setCode] = useState('');
   const { busy, error, run } = useAction();
@@ -22,6 +24,7 @@ export default function Welcome({ then }: { then?: () => void }) {
     if (raw !== undefined) await hop.api.peekInvite(c); // refuse a bad code before creating anything
     if (!hop.deviceId) await hop.create(name);
     if (c) { await hop.api.join(c); await hop.refresh(); }
+    if (android) await android.askNotices();
     then?.();
   });
 

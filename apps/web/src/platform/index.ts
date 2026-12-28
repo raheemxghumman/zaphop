@@ -1,4 +1,5 @@
 import type { Platform } from '@zaphop/core';
+import { makeAndroid } from './android';
 import { kind, isPhone } from './detect';
 import { openWebSink } from './files';
 import { desktop } from './native';
@@ -29,6 +30,6 @@ const web: Platform = {
 /** The same interface runs everywhere; only this object changes. */
 export async function choosePlatform(): Promise<Platform> {
   if (desktop) return (await import('./desktop')).makeDesktop(web, desktop);
-  if ((window as any).Capacitor?.isNativePlatform?.()) return (await import('./android')).makeAndroid(web);
+  if ((window as any).Capacitor?.isNativePlatform?.()) return makeAndroid(web);
   return web;
 }

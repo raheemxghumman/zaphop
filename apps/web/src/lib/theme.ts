@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Prefs } from '@zaphop/core';
+import { android } from '../platform/android';
 import { hop } from './hop';
 
 const system = matchMedia('(prefers-color-scheme: dark)');
@@ -9,6 +10,7 @@ const isDark = (t: Prefs['theme']) => t === 'dark' || (t === 'system' && system.
 export function applyTheme(theme: Prefs['theme']) {
   try { localStorage.setItem('zaphop-theme', theme); } catch { /* private mode */ }
   document.documentElement.dataset.theme = isDark(theme) ? 'dark' : 'light';
+  void android?.bars(isDark(theme)).catch(() => {});
 }
 export function watchTheme() {
   system.addEventListener('change', () => applyTheme(hop.snapshot.prefs.theme));

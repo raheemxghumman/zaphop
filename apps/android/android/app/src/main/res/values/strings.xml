@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZapHop</string>
+    <string name="title_activity_main">ZapHop</string>
+    <string name="tile">Send clipboard</string>
+</resources>

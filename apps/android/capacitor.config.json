@@ -1,0 +1,7 @@
+{
+  "appId": "app.zaphop.android",
+  "appName": "ZapHop",
+  "webDir": "../web/dist-embedded",
+  "android": { "path": "android", "backgroundColor": "#eceef1" },
+  "server": { "androidScheme": "https" }
+}

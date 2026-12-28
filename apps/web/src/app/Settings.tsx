@@ -7,6 +7,7 @@ import { disablePush, enablePush, pushPossible } from '../lib/push';
 import { switchTheme } from '../lib/theme';
 import { Segmented } from '../ui/Segmented';
 import { isApple, isInstalled } from '../platform/detect';
+import { android, type AndroidInfo } from '../platform/android';
 import { desktop, embedded, type DesktopSettings } from '../platform/native';
 import { Icon } from '../ui/icons';
 import { ConfirmButton, oops, toast, Toggle, useAction } from '../ui/bits';
@@ -31,6 +32,7 @@ export default function Settings() {
         {!embedded && <PushToggle on={server!.device.push} />}
       </section>
       {desktop && <DesktopBlock />}
+      {android && <AndroidBlock />}
       <section className="block">
         <h2>Look</h2>
         <Segmented label="Theme" value={prefs.theme} onChange={(t) => switchTheme(t, { clientX: innerWidth / 2, clientY: innerHeight / 2 })}
@@ -67,6 +69,21 @@ function DesktopBlock() {
       <Toggle label="Open when Windows starts" hint="Waits quietly in the tray." on={s.startWithWindows} onChange={(startWithWindows) => change({ startWithWindows })} />
       <div className="line"><span><b>Received files</b><small>{s.folder}</small></span><button className="btn small" onClick={() => void desktop!.pickFolder().then(setS, oops)}>Change</button></div>
       <Link className="btn small" to="/app/offline"><Icon name="wifi" />No internet mode</Link>
+    </section>
+  );
+}
+
+function AndroidBlock() {
+  const [s, setS] = useState<AndroidInfo | null>(null);
+  useEffect(() => { void android!.info().then(setS); }, []);
+  if (!s) return null;
+  return (
+    <section className="block">
+      <h2>Android</h2>
+      <Toggle label="Receive when ZapHop is closed" hint="Text is ready to paste without opening the app. Android shows a quiet notification for it." on={s.background}
+        onChange={(background) => { setS({ ...s, background }); void android!.background(background); if (background) void android!.askNotices(); }} />
+      {s.tile && <div className="line"><span><b>Send button in Quick Settings</b><small>Swipe down and tap it to send what you copied.</small></span><button className="btn small" onClick={() => void android!.addTile().catch(oops)}>Add</button></div>}
+      <p className="muted">You can also select text in any app and pick ZapHop from the menu, or share to ZapHop.</p>
     </section>
   );
 }
