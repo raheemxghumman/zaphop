@@ -1,6 +1,7 @@
 // The real Windows app, hidden, paired with a browser. Needs: npm run dev, npm run web -w @zaphop/desktop
-// Uses the system clipboard, and puts its text back afterwards.
+// Uses the system clipboard, and puts text or copied files back afterwards.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +18,11 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const gift = path.join(data, 'sent from explorer.txt');
 fs.writeFileSync(gift, 'hello from the Send to menu');
 
+const ps = (script, input = '') => execFileSync('powershell', ['-NoProfile', '-STA', '-Command', `Add-Type -AssemblyName System.Windows.Forms; ${script}`], { input, encoding: 'utf8', env: { ...process.env, ZH_KEPT: input } }).trim();
+// Files somebody has copied in Explorer: remember the list, and whether it was a cut.
+const files = ps(`$d=[Windows.Forms.Clipboard]::GetDataObject(); if($d.GetDataPresent('FileDrop')){ $e=$d.GetData('Preferred DropEffect'); $n=5; if($e){$n=$e.ReadByte()}; ConvertTo-Json -Compress @{ effect=$n; files=@($d.GetData('FileDrop')) } }`);
+const putFilesBack = () => ps(`$k=$env:ZH_KEPT | ConvertFrom-Json; $l=New-Object Collections.Specialized.StringCollection; $k.files | % { [void]$l.Add($_) }; $d=New-Object Windows.Forms.DataObject; $d.SetFileDropList($l); $d.SetData('Preferred DropEffect',(New-Object IO.MemoryStream(,[byte[]]($k.effect,0,0,0)))); [Windows.Forms.Clipboard]::SetDataObject($d,$true); [Windows.Forms.Clipboard]::GetFileDropList().Count`, files);
+
 const app = await _electron.launch({
   executablePath: path.join(root, 'node_modules/electron/dist/electron.exe'),
   args: [path.join(root, 'apps/desktop'), '--hidden'], env: { ...process.env, ZAPHOP_DATA: data, ZAPHOP_HOST: '127.0.0.1' },
@@ -25,8 +31,8 @@ const win = await app.firstWindow();
 win.on('pageerror', (e) => console.log('APP ERROR', e.message));
 win.on('console', (m) => m.type() === 'error' && console.log('APP', m.text()));
 const formats = await app.evaluate(async ({ clipboard }) => (await clipboard.read()).flatMap((i) => i.types));
-const textOnly = formats.every((f) => /^text\//.test(f));
-const kept = textOnly ? await app.evaluate(async ({ clipboard }) => await clipboard.readText()) : null;
+const textOnly = !!files || formats.every((f) => /^text\//.test(f));
+const kept = textOnly && !files ? await app.evaluate(async ({ clipboard }) => await clipboard.readText()) : null;
 const browser = await chromium.launch();
 const phone = await (await browser.newContext()).newPage();
 try {
@@ -105,7 +111,8 @@ try {
   await phone.screenshot({ path: '.shots/fail-desk-phone.png' }).catch(() => {});
   console.error('FAILED', e.message, '\n', (await win.locator('body').innerText().catch(() => '')).slice(0, 600)); process.exitCode = 1;
 } finally {
-  if (textOnly) await app.evaluate(async ({ clipboard }, s) => { if (s) await clipboard.writeText(s); else await clipboard.clear(); }, kept).catch(() => {});
+  if (files) console.log(`put ${putFilesBack()} copied file(s) back on the clipboard`);
+  else if (textOnly) await app.evaluate(async ({ clipboard }, s) => { if (s) await clipboard.writeText(s); else await clipboard.clear(); }, kept).catch(() => {});
   for (const [p, url] of [[win, 'app://zaphop/index.html#/app/settings'], [phone, `${BASE}/app/settings`]]) {
     try {
       await p.goto(url); await p.getByRole('button', { name: 'Reset this device' }).click({ timeout: 5000 });
