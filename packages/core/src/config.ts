@@ -13,3 +13,11 @@ export const DEFAULT_BACKEND = {
 
 export const SITE = 'https://zaphop.netlify.app';
 export const REPO = 'https://github.com/raheemxghumman/zaphop';
+
+/** Always the newest release. The owner dashboard can point elsewhere. */
+const latest = `${REPO}/releases/latest/download`;
+export const DOWNLOADS = {
+  windows: `${latest}/ZapHop-Setup.exe`,
+  android: `${latest}/ZapHop.apk`,
+  extension: `${latest}/ZapHop-Extension.zip`,
+};

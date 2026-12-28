@@ -36,6 +36,7 @@ class HopPlugin : Plugin() {
     private val savers = ConcurrentHashMap<Int, Saver>()
     private val next = AtomicInteger()
     private var shared = JSArray()
+    private var link: String? = null
 
     override fun load() {
         store = Store(context)
@@ -178,9 +179,14 @@ class HopPlugin : Plugin() {
     @PluginMethod
     fun takeShared(call: PluginCall) { call.resolve(JSObject().put("files", shared)); shared = JSArray() }
 
+    /** A join link that opened the app, as a path like /join/K7M2QX. */
+    @PluginMethod
+    fun takeLink(call: PluginCall) { call.resolve(JSObject().put("path", link)); link = null }
+
     override fun handleOnNewIntent(i: Intent) { super.handleOnNewIntent(i); receive(i) }
 
     fun receive(i: Intent) {
+        if (i.action == Intent.ACTION_VIEW) { link = i.data?.path; return notifyListeners("link", JSObject()) }
         @Suppress("DEPRECATION")
         val uris: List<Uri> = when (i.action) {
             Intent.ACTION_SEND -> listOfNotNull(i.getParcelableExtra(Intent.EXTRA_STREAM))

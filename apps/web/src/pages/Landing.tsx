@@ -1,5 +1,5 @@
 import './landing.css';
-import { REPO, type DeviceKind, type PublicConfig } from '@zaphop/core';
+import { DOWNLOADS, REPO, type DeviceKind, type PublicConfig } from '@zaphop/core';
 import { motion, useScroll } from 'motion/react';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -64,10 +64,9 @@ function ThemeButton() {
   return <button className="btn small square" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={(e: MouseEvent) => switchTheme(dark ? 'light' : 'dark', e)}><Icon name={dark ? 'sun' : 'moon'} size={19} /></button>;
 }
 
-const releases = `${REPO}/releases/latest`;
 function primary(c: PublicConfig): ReactNode {
-  if (here === 'windows') return <a className="btn primary" href={c.windows_url || releases}><Icon name="winlogo" weight="fill" />Download for Windows</a>;
-  if (here === 'android') return <a className="btn primary" href={c.android_url || releases}><Icon name="robot" weight="fill" />Download for Android</a>;
+  if (here === 'windows') return <a className="btn primary" href={c.windows_url || DOWNLOADS.windows}><Icon name="winlogo" weight="fill" />Download for Windows</a>;
+  if (here === 'android') return <a className="btn primary" href={c.android_url || DOWNLOADS.android}><Icon name="robot" weight="fill" />Download for Android</a>;
   if (here === 'iphone' || here === 'ipad') return <Link className="btn primary" to="/app/iphone"><Icon name="apple" weight="fill" />Set up this {here === 'ipad' ? 'iPad' : 'iPhone'}</Link>;
   return <Link className="btn primary" to="/app">Start now<Icon name="send" size={18} className="go" /></Link>;
 }
@@ -150,14 +149,14 @@ function Privacy() {
 
 function GetIt({ config }: { config: PublicConfig }) {
   const cards: { kinds: DeviceKind[]; logo: IconName; name: string; lines: [string, string][]; action: ReactNode }[] = [
-    { kinds: ['windows'], logo: 'winlogo', name: 'Windows', lines: [['Copying', 'Sends itself'], ['Pasting', 'Just paste'], ['Files', 'Right-click, Send to']], action: <a className="btn wide" href={config.windows_url || releases}>Download<Icon name="download" size={18} className="down" /></a> },
+    { kinds: ['windows'], logo: 'winlogo', name: 'Windows', lines: [['Copying', 'Sends itself'], ['Pasting', 'Just paste'], ['Files', 'Right-click, Send to']], action: <a className="btn wide" href={config.windows_url || DOWNLOADS.windows}>Download<Icon name="download" size={18} className="down" /></a> },
     { kinds: ['iphone', 'ipad'], logo: 'apple', name: 'iPhone and iPad', lines: [['Copying', 'Double-tap the back'], ['Pasting', 'Action Button, then paste'], ['Files', 'Pick them in the app']], action: <Link className="btn wide" to="/app/iphone">Set it up<Icon name="send" size={18} className="go" /></Link> },
-    { kinds: ['android'], logo: 'robot', name: 'Android', lines: [['Copying', 'In the text menu'], ['Pasting', 'Just paste'], ['Files', 'Share menu']], action: <a className="btn wide" href={config.android_url || releases}>Download APK<Icon name="download" size={18} className="down" /></a> },
-    { kinds: ['mac', 'linux', 'browser'], logo: 'browser', name: 'Mac, Linux, any browser', lines: [['Copying', 'Click the extension'], ['Pasting', 'Just paste'], ['Files', 'Drag into the page']], action: <a className="btn wide" href={config.extension_url || releases}>Get the extension<Icon name="download" size={18} className="down" /></a> },
+    { kinds: ['android'], logo: 'robot', name: 'Android', lines: [['Copying', 'In the text menu'], ['Pasting', 'Just paste'], ['Files', 'Share menu']], action: <a className="btn wide" href={config.android_url || DOWNLOADS.android}>Download APK<Icon name="download" size={18} className="down" /></a> },
+    { kinds: ['mac', 'linux', 'browser'], logo: 'browser', name: 'Mac, Linux, any browser', lines: [['Copying', 'Click the extension'], ['Pasting', 'Just paste'], ['Files', 'Drag into the page']], action: <Link className="btn wide" to="/install#browser">Get the extension<Icon name="send" size={18} className="go" /></Link> },
   ];
   return (
     <section id="get" className="get">
-      <header><h2>Get it on every device</h2><p>Set up the first one, then scan its code with the next.</p></header>
+      <header><h2>Get it on every device</h2><p>Set up the first one, then scan its code with the next. <Link to="/install">Help with installing</Link></p></header>
       <div className="cards">
         {cards.map((c) => {
           const me = c.kinds.includes(here);

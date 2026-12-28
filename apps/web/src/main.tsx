@@ -13,6 +13,7 @@ const Shell = lazy(() => import('./app/Shell'));
 const Join = lazy(() => import('./pages/Join'));
 const Drop = lazy(() => import('./pages/Drop'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Install = lazy(() => import('./pages/Install'));
 const Owner = lazy(() => import('./pages/Owner'));
 
 // Installed apps skip the marketing page. They use hash URLs because they are
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/app/*" element={<Shell />} />
           <Route path="/join/:code" element={<Join />} />
           <Route path="/d/:code" element={<Drop />} />
+          <Route path="/install" element={<Install />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/owner" element={<Owner />} />
           <Route path="*" element={<Navigate to="/" replace />} />

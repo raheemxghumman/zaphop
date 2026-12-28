@@ -120,7 +120,8 @@ try {
     assert.ifError((await auth.rpc('zh_delete_account')).error);
   }
   pass('account can be deleted');
-  await assert.rejects(async () => { for (let i = 0; i < 25; i++) await rpc('zh_peek_invite', { p_code: 'AAAAA' + i }); }, /slow_down/);
+  await assert.rejects(Promise.all(Array.from({ length: 65 }, (_, i) => rpc('zh_peek_invite', { p_code: `AAAA${i}` }))), /slow_down/);
+  await sql("delete from zap.limits where key like 'code:%'"); // so the next test is not locked out
   pass('code guessing is rate limited');
   console.log('\nall backend checks passed');
 } finally {

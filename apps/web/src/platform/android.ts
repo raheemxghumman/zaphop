@@ -21,6 +21,12 @@ export const android = cap?.isNativePlatform?.() ? {
   open: (f: SavedFile) => call('open', { uri: f.uri, type: f.type }),
   share: (files: SavedFile[]) => call('share', { uris: files.map((f) => f.uri), type: files[0]?.type }),
   bars: (dark: boolean) => cap.nativePromise('SystemBars', 'setStyle', { style: dark ? 'DARK' : 'LIGHT' }) as Promise<void>,
+  /** Join links opened from the camera or another app. */
+  onLink(fn: (path: string) => void) {
+    const look = () => void call<{ path?: string }>('takeLink').then(({ path }) => { if (path && /^\/join\/[\w-]+$/.test(path)) fn(path); });
+    cap.addListener('Hop', 'link', look);
+    look();
+  },
   /** Files another app shared to ZapHop. `path` can be fetched. */
   onOpenFiles(fn: (files: { name: string; path: string; type: string }[]) => void) {
     const look = () => void call<{ files: { uri: string; name: string; type: string }[] }>('takeShared').then(({ files }) => {

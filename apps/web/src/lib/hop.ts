@@ -33,6 +33,7 @@ export async function startHop() {
  * turns, so nothing is fetched twice: the page while visible, the service after.
  */
 function shareWithService() {
+  android!.onLink((path) => { location.hash = `#${path}`; });
   let told = '';
   let mine = false; // whose turn it is
   let paused = false;
