@@ -46,9 +46,9 @@ export default function IPhone() {
         ) : code ? (
           <>
             <Recipe name="Zap" what="sends what you copied" link={link('send')} steps={[
-              <>Add <b>Get Clipboard</b>.</>,
               <>Add <b>Get Contents of URL</b> and paste the link into it.</>,
-              <>Tap the arrow on that step. Set Method to <b>POST</b>, Request Body to <b>File</b>, and File to <b>Clipboard</b>.</>]} />
+              <>Tap the arrow on that step. Set Method to <b>POST</b> and Request Body to <b>JSON</b>.</>,
+              <>Tap <b>Add new field</b>, then <b>Text</b>. For the key type <b>text</b>. For the value pick <b>Clipboard</b> above the keyboard.</>]} />
             <Recipe name="Hop" what="gets the latest thing sent to you" link={link('get')} steps={[
               <>Add <b>Get Contents of URL</b> and paste the link into it.</>,
               <>Add <b>If</b>, and set it to “Contents of URL <b>has any value</b>”.</>,

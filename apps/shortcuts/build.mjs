@@ -5,15 +5,17 @@
  *   Hop        fetches the newest thing sent to you (Action Button)
  *   Zap file   sends photos and files from the share sheet
  *
- * iOS only imports signed Shortcuts. `npm run sign` has them signed by HubSign,
- * RoutineHub's public service, and .github/workflows/shortcuts.yml then opens
- * each signed file on a Mac and checks that nothing in it was changed.
+ * iOS only imports signed Shortcuts, and signing needs a Mac signed in to iCloud:
+ *   plutil -convert binary1 -o Zap.shortcut unsigned/Zap.plist
+ *   shortcuts sign --mode anyone --input Zap.shortcut --output signed/Zap.shortcut
+ * Without a Mac, build them on an iPhone from the steps in the app, then share
+ * them as iCloud links and paste those into the owner dashboard.
  */
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DEFAULT_BACKEND } from '../../packages/core/src/config.ts';
 
-// The same source always gives the same file, so a signed copy can be checked against it.
+// The same source always gives the same file, so changes are easy to review.
 let count = 0;
 const uuid = () => createHash('sha256').update(`zaphop ${++count}`).digest('hex').slice(0, 32).toUpperCase().replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 
