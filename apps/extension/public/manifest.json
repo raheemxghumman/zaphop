@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ZapHop: copy here, paste there",
   "short_name": "ZapHop",
-  "version": "1.0.2",
+  "version": "1.1.1",
   "description": "Send what you copy to your other devices, and paste what they send. No account needed.",
   "minimum_chrome_version": "116",
   "homepage_url": "https://github.com/raheemxghumman/zaphop",
