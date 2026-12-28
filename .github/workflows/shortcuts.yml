@@ -1,27 +1,21 @@
-name: Sign iPhone Shortcuts
+name: iPhone Shortcuts
 on:
   workflow_dispatch:
   push:
-    paths: ['apps/shortcuts/**', '.github/workflows/shortcuts.yml']
+    paths: ['apps/shortcuts/**', 'apps/web/public/shortcuts/**', '.github/workflows/shortcuts.yml']
+permissions:
+  contents: read
 jobs:
-  sign:
+  verify:
+    name: Signed files match the source
     runs-on: macos-15
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - name: Write, check and sign
-        working-directory: apps/shortcuts
+      - working-directory: apps/shortcuts
         run: |
           node build.mjs
-          mkdir -p signed
-          for f in unsigned/*.plist; do
-            n=$(basename "$f" .plist)
-            plutil -lint "$f"
-            plutil -convert binary1 -o "unsigned/$n.shortcut" "$f"
-            shortcuts sign --mode anyone --input "unsigned/$n.shortcut" --output "signed/$n.shortcut"
-          done
-          ls -la signed
-      - uses: actions/upload-artifact@v4
-        with: { name: shortcuts, path: apps/shortcuts/signed, if-no-files-found: error }
+          for f in unsigned/*.plist; do plutil -lint "$f"; done
+          python3 verify.py

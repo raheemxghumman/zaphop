@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "description": "The iPhone Shortcuts, written as code.",
-  "scripts": { "build": "node build.mjs" }
+  "scripts": { "build": "node build.mjs", "sign": "node sign.mjs" }
 }

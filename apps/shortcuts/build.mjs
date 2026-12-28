@@ -5,12 +5,17 @@
  *   Hop        fetches the newest thing sent to you (Action Button)
  *   Zap file   sends photos and files from the share sheet
  *
- * iOS only imports signed Shortcuts, and only a Mac can sign them, so
- * .github/workflows/shortcuts.yml does that part.
+ * iOS only imports signed Shortcuts. `npm run sign` has them signed by HubSign,
+ * RoutineHub's public service, and .github/workflows/shortcuts.yml then opens
+ * each signed file on a Mac and checks that nothing in it was changed.
  */
 import fs from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { DEFAULT_BACKEND } from '../../packages/core/src/config.ts';
+
+// The same source always gives the same file, so a signed copy can be checked against it.
+let count = 0;
+const uuid = () => createHash('sha256').update(`zaphop ${++count}`).digest('hex').slice(0, 32).toUpperCase().replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 
 const API = `${DEFAULT_BACKEND.url}/functions/v1/hop`;
 
@@ -28,7 +33,7 @@ const plist = (v) => `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PU
 
 // Building blocks -----------------------------------------------------------
 
-const action = (id, params = {}) => ({ WFWorkflowActionIdentifier: `is.workflow.actions.${id}`, WFWorkflowActionParameters: { UUID: randomUUID().toUpperCase(), ...params } });
+const action = (id, params = {}) => ({ WFWorkflowActionIdentifier: `is.workflow.actions.${id}`, WFWorkflowActionParameters: { UUID: uuid(), ...params } });
 const from = (a, name) => ({ Type: 'ActionOutput', OutputUUID: a.WFWorkflowActionParameters.UUID, OutputName: name });
 const INPUT = { Type: 'ExtensionInput' };
 /** A whole value, passed along as it is. */
@@ -54,7 +59,7 @@ const say = (...parts) => action('notification', { WFNotificationActionTitle: 'Z
 
 /** If / Otherwise. `test` is 'any' (has any value) or a string to equal. */
 function when(ref, test, yes, no = []) {
-  const GroupingIdentifier = randomUUID().toUpperCase();
+  const GroupingIdentifier = uuid();
   const step = (mode, more = {}) => action('conditional', { GroupingIdentifier, WFControlFlowMode: mode, ...more });
   return [
     step(0, { WFInput: { Type: 'Variable', Variable: pass(ref) }, ...(test === 'any' ? { WFCondition: 100 } : { WFCondition: 4, WFConditionalActionString: test }) }),
@@ -109,7 +114,7 @@ function hop() {
 
 function zapFile() {
   const key = code();
-  const GroupingIdentifier = randomUUID().toUpperCase();
+  const GroupingIdentifier = uuid();
   const start = action('repeat.each', { GroupingIdentifier, WFControlFlowMode: 0, WFInput: pass(INPUT) });
   const item = { Type: 'Variable', VariableName: 'Repeat Item' };
   const name = action('getitemname', { WFInput: pass(item) });
