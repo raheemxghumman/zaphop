@@ -19,6 +19,7 @@
     "test:live": "node scripts/test-backend.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test:web": "node scripts/test-web.mjs",
+    "test:landing": "node scripts/test-landing.mjs",
     "test:accounts": "node scripts/test-accounts.mjs",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:android": "node scripts/test-android.mjs",

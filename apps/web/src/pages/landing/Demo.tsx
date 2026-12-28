@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useInView, useSpring } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fly } from '../../lib/fly';
 import { useReducedMotion } from '../../lib/theme';
@@ -56,14 +56,13 @@ export default function Demo() {
   }, [seen, mine, still, landed, send]);
 
   // The pair leans gently towards the pointer.
-  const px = useMotionValue(0), py = useMotionValue(0);
-  const rx = useSpring(useTransform(py, [-1, 1], [5, -3]), { stiffness: 90, damping: 18 });
-  const ry = useSpring(useTransform(px, [-1, 1], [-7, 7]), { stiffness: 90, damping: 18 });
+  const rx = useSpring(0, { stiffness: 90, damping: 18 });
+  const ry = useSpring(0, { stiffness: 90, damping: 18 });
 
   return (
     <div className="demo" ref={box}
-      onPointerMove={(e) => { if (still || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); px.set(((e.clientX - r.left) / r.width) * 2 - 1); py.set(((e.clientY - r.top) / r.height) * 2 - 1); }}
-      onPointerLeave={() => { px.set(0); py.set(0); }}>
+      onPointerMove={(e) => { if (still || e.pointerType !== 'mouse') return; /* Never move a control under the pointer. */ if ((e.target as Element).closest('button, input')) { rx.jump(rx.get()); ry.jump(ry.get()); return; } const r = e.currentTarget.getBoundingClientRect(); ry.set(((e.clientX - r.left) / r.width - 0.5) * 14); rx.set((0.5 - (e.clientY - r.top) / r.height) * 8); }}
+      onPointerLeave={() => { rx.set(0); ry.set(0); }}>
       <motion.div className="pair" style={{ rotateX: rx, rotateY: ry }}>
         <div className="laptop">
           <div className="lid"><div className="screen">
