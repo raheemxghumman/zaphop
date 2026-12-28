@@ -7,7 +7,7 @@ import Stage from '../three/Stage';
 import { ICONS } from '../ui/icons';
 
 /** Seats for other devices, nearest the middle first. Yours sits in front. */
-const SEATS: [number, number][] = [[4, 2], [2, 3], [6, 3], [3, 1], [5, 1], [2, 1], [6, 1], [4, 0]];
+const SEATS: [number, number][] = [[5, 4], [3, 5], [7, 5], [4, 3], [6, 3], [3, 3], [7, 3], [5, 2]];
 
 /** Your devices as keys. The rabbit carries each thing you send or receive. */
 export default function Field({ space, to, onPick }: { space: Space; to: string | null; onPick: (id: string) => void }) {
@@ -27,7 +27,7 @@ export default function Field({ space, to, onPick }: { space: Space; to: string 
     const plain = dark ? { color: '#3d4bff', ink: '#ffffff' } : { color: '#ffffff', ink: '#0a0d2c' };
     const self = space.members.find((m) => m.self);
     return [
-      ...(self ? [{ id: self.id, col: 4, row: 4, color: '#2b3bff', ink: '#ffffff', legend: { path: ICONS[self.kind] } }] : []),
+      ...(self ? [{ id: self.id, col: 5, row: 6, color: '#2b3bff', ink: '#ffffff', legend: { path: ICONS[self.kind] } }] : []),
       ...others.map((m, i) => ({
         id: m.id, col: SEATS[i]![0], row: SEATS[i]![1], legend: { path: ICONS[m.kind] }, faded: !m.online,
         ...(!to || to === m.id ? { color: '#ffd91a', ink: '#0a0d2c' } : plain), up: to === m.id,
@@ -63,9 +63,9 @@ export default function Field({ space, to, onPick }: { space: Space; to: string 
 
   return (
     <Stage still={still} label={`Your devices: ${space.members.map((m) => m.name).join(', ')}`}>
-      <KeyField cols={9} rows={7} pads={pads} hop={move} home={at} still={still}
+      <KeyField cols={11} rows={10} pads={pads} hop={move} home={at} still={still}
         base={dark ? '#1c2260' : '#dde3ff'} shade={dark ? '#141a4c' : '#c3ccfb'} fog={dark ? '#0a0d2c' : '#eef1ff'}
-        fit={wide ? 6.2 : 5.4} pitch={50} look={[0, -0.6]}
+        fit={wide ? 6.2 : 5.4} pitch={50} look={[0, 0.35]}
         onPick={(id) => id !== hop.deviceId && onPick(id)} onLand={(id) => { setAt(id); setTimeout(next, 160); }} />
     </Stage>
   );

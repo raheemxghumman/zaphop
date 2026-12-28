@@ -1,0 +1,21 @@
+.owner { --mark: #2b3bff; max-width: 1240px; margin-inline: auto; padding: 1.4rem 1.3rem 4rem; display: grid; gap: 1rem; }
+[data-theme='dark'] .owner { --mark: #6573ff; }
+.owner-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1rem; margin-bottom: 0.5rem; } .owner-top h1 { font-size: 1.9rem; margin-right: auto; }
+.now { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); grid-template-rows: auto auto; gap: 1.4rem 1.2rem; padding: 1.6rem; border-radius: var(--r-l); background: var(--cobalt); color: #fff; }
+.figure b { display: block; font: 800 2rem/1.05 var(--display); } .figure span { font-size: 0.95rem; line-height: 1.3; display: block; }
+.figure.big { grid-row: span 2; display: grid; align-content: center; } .figure.big b { font-size: 5rem; } .figure .icon { color: var(--volt); }
+.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .charts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.owner .block { align-content: start; width: 100%; } .owner .block > * { width: 100%; } .owner .block h2 { font-size: 1.25rem; }
+.chart { gap: 0.4rem; } .chart header { min-height: 0; } .reading { color: var(--muted); } .reading b { font: 800 1.7rem var(--display); color: var(--text); margin-right: 0.3rem; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; border-radius: 6px; } .chart path { fill: var(--mark); transition: opacity 0.12s; } .chart .dim { opacity: 0.38; }
+.chart .axis { stroke: var(--line); stroke-width: 1.5; } .chart .hover { fill: var(--sunk); } .chart text { fill: var(--muted); font-size: 12.5px; }
+.bars { display: grid; gap: 0.55rem; } .bars > div { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; }
+.bars dd { display: flex; align-items: center; gap: 0.6rem; padding-right: 3rem; } .bars i { height: 18px; min-width: 3px; background: var(--mark); border-radius: 0 4px 4px 0; } .bars b { font-weight: 600; }
+.owner dl:not(.bars) > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1.5px solid var(--line); } .owner dl:not(.bars) dd { font-weight: 600; }
+.limit p { display: flex; justify-content: space-between; margin-bottom: 0.4rem; } .limit b { font-weight: 600; } .limit span { color: var(--muted); } .limit .bar { margin: 0; } .limit .bar i { background: var(--mark); }
+.scroll { overflow-x: auto; } .scroll.tall { max-height: 150px; overflow-y: auto; } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { text-align: left; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1.5px solid var(--line); white-space: nowrap; } th { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.handled { opacity: 0.55; } .owner .said { margin: 0; }
+@media (max-width: 860px) {
+  .now { grid-template-columns: 1fr 1fr; } .figure.big { grid-row: auto; grid-column: 1 / -1; }
+  .charts, .charts.two { grid-template-columns: minmax(0, 1fr); }
+}

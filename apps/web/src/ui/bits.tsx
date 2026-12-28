@@ -25,7 +25,7 @@ export function Toasts() {
     <div className="toasts" role="status">
       <AnimatePresence>
         {list.map((t) => (
-          <motion.div key={t.id} layout className={`toast ${t.tone ?? ''}`} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+          <motion.div key={t.id} layout className={`toast ${t.tone ?? ''}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
             exit={{ opacity: 0, scale: 0.95 }} transition={{ type: 'spring', stiffness: 480, damping: 30 }}>
             <span>{t.text}</span>
             {t.action && <button className="key volt small" onClick={() => { t.action!.run(); publish(toasts.filter((x) => x.id !== t.id)); }}>{t.action.label}</button>}
