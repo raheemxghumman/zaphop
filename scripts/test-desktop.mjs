@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron, chromium } from 'playwright';
+import JSZip from 'jszip';
 import sharp from 'sharp';
 import { clipboardNow, copiedFiles as files, putFilesBack } from './clipboard.mjs';
 import { root } from './env.mjs';
@@ -14,9 +15,10 @@ const BASE = process.env.BASE ?? 'http://localhost:5173';
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'zaphop-desktop-'));
 // IN_USE=1: somebody is working on this laptop with their own ZapHop running. It would pass test
 // texts on to their phone, so those checks and the Wi-Fi network are left out.
-const quiet = !!process.env.IN_USE;
+// ISOLATED=1 (npm run test:desktop:own) brings the clipboard checks back, on a separate clipboard.
+const quiet = !!process.env.IN_USE, isolated = !!process.env.ISOLATED;
 const folder = path.join(data, 'received');
-fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ folder, toldAboutTray: true, paused: quiet }));
+fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ folder, toldAboutTray: true, paused: quiet && !isolated }));
 const ok = (n, x = '') => console.log(`ok   ${n} ${x}`);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const gift = path.join(data, 'sent from explorer.txt');
@@ -28,14 +30,15 @@ const hadEntry = fs.existsSync(entry);
 
 const app = await _electron.launch({
   executablePath: path.join(root, 'node_modules/electron/dist/electron.exe'),
-  args: [path.join(root, 'apps/desktop'), '--hidden'], env: { ...process.env, ZAPHOP_DATA: data, ZAPHOP_HOST: '127.0.0.1' },
+  args: [path.join(root, 'apps/desktop'), ...(isolated ? [] : ['--hidden'])], env: { ...process.env, ZAPHOP_DATA: data, ZAPHOP_HOST: '127.0.0.1' },
 });
 const win = await app.firstWindow();
 win.on('pageerror', (e) => console.log('APP ERROR', e.message));
 win.on('console', (m) => m.type() === 'error' && console.log('APP', m.text()));
 const formats = await app.evaluate(async ({ clipboard }) => (await clipboard.read()).flatMap((i) => i.types));
-const restorable = !!files || formats.every((f) => /^text\//.test(f));
-const textOnly = restorable && !quiet;
+const restorable = isolated || !!files || formats.every((f) => /^text\//.test(f));
+if (isolated) console.log('     separate clipboard, holding:', formats.join(', ') || 'nothing');
+const textOnly = restorable && (!quiet || isolated);
 const kept = restorable && !files ? await app.evaluate(async ({ clipboard }) => await clipboard.readText()) : null;
 const browser = await chromium.launch();
 const phone = await (await browser.newContext()).newPage();
@@ -86,7 +89,7 @@ try {
   const t = Date.now();
   await phone.locator('input[type=file]').setInputFiles({ name: 'report..exe .pdf', mimeType: 'application/pdf', buffer: body });
   const row = win.locator('.feed .in', { hasText: 'report' });
-  await row.getByRole('button', { name: 'Open', exact: true }).waitFor({ timeout: 30000 });
+  await row.getByRole('button', { name: 'View', exact: true }).waitFor({ timeout: 30000 });
   const saved = fs.readdirSync(folder);
   assert.equal(saved.length, 1);
   assert.equal(sha(fs.readFileSync(path.join(folder, saved[0]))), sha(body));
@@ -127,6 +130,59 @@ try {
     assert.deepEqual(fit, { wrapped: 0, over: 0 }, `buttons at ${width}px`);
   }
   ok('the file buttons stay on one line');
+
+  // Several files at once: a folder view, previews, and copying one at a time.
+  const maker = await browser.newPage();
+  await maker.setContent('<h1>Quarterly report</h1><p>Selectable words in a PDF.</p><div style="break-before:page">Second page</div>');
+  const pdf = await maker.pdf({ format: 'A4' });
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.file('_rels/.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/document.xml', '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Dear landlord, the tap drips.</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>');
+  const picture = (w, h, c) => sharp({ create: { width: w, height: h, channels: 3, background: c } }).png().toBuffer();
+  await phone.locator('input[type=file]').setInputFiles([
+    { name: 'one.png', mimeType: 'image/png', buffer: await picture(80, 40, '#1fa468') }, { name: 'two.png', mimeType: 'image/png', buffer: await picture(50, 90, '#3d6bff') },
+    { name: 'report.pdf', mimeType: 'application/pdf', buffer: pdf }, { name: 'letter.docx', mimeType: 'application/octet-stream', buffer: await zip.generateAsync({ type: 'nodebuffer' }) },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('<b>plain</b> notes, zażółć') }, { name: 'backup.zip', mimeType: 'application/zip', buffer: crypto.randomBytes(900) },
+    { name: 'scan.tiff', mimeType: 'image/tiff', buffer: await sharp({ create: { width: 300, height: 200, channels: 3, background: '#7a4dff' } }).tiff().toBuffer() }]);
+  await win.locator('.feed .in', { hasText: '7 files' }).getByRole('button', { name: 'View' }).click({ timeout: 20000 });
+  const view = win.locator('dialog.viewer');
+  await view.locator('.files li').nth(6).waitFor();
+  await win.waitForFunction(() => { const i = [...document.querySelectorAll('.files img')]; return i.length === 3 && i.every((x) => x.naturalWidth > 0); }, null, { timeout: 8000 });
+  ok('several files open like a folder, with pictures');
+  const shot = async (name) => { if (isolated) await win.screenshot({ path: `.shots/view-${name}.png`, timeout: 8000 }).catch((e) => console.log('     no picture:', e.message.split('\n')[0])); };
+  await shot('folder');
+  if (restorable && (!quiet || isolated)) {
+    const all = ['one.png', 'two.png', 'report.pdf', 'letter.docx', 'notes.txt', 'backup.zip', 'scan.tiff'].map((n) => path.join(folder, n));
+    const item = view.locator('.files li', { hasText: 'two.png' });
+    await item.getByRole('button', { name: 'Copy' }).click(); await item.getByRole('button', { name: 'Copied' }).waitFor({ timeout: 8000 });
+    assert.deepEqual(clipboardNow(), { files: [all[1]], image: '50x90' });
+    await view.getByRole('button', { name: 'Copy all' }).click(); await view.locator('header').getByRole('button', { name: 'Copied' }).waitFor({ timeout: 8000 });
+    assert.deepEqual(clipboardNow(), { files: all, image: '' });
+    ok('one file can be copied by itself, and Copy all copies every one');
+  }
+  await view.getByRole('button', { name: 'View one.png' }).click();
+  await win.waitForFunction(() => document.querySelector('.viewer-picture img')?.naturalWidth === 80, null, { timeout: 8000 });
+  await win.keyboard.press('ArrowRight'); await view.getByRole('heading', { name: 'two.png' }).waitFor({ timeout: 4000 });
+  await win.keyboard.press('ArrowRight');
+  await view.locator('.textLayer', { hasText: 'Selectable words in a PDF' }).waitFor({ timeout: 15000 });
+  const ink = await view.locator('.pdf-page canvas').first().evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; });
+  assert.ok(ink > 200, `the PDF page is blank (${ink})`); assert.equal(await view.locator('.pdf-page').count(), 2);
+  const shape = await view.locator('.pdf-page').first().evaluate((e) => e.offsetHeight / e.offsetWidth); assert.ok(Math.abs(shape - 1.414) < 0.02, `page one is ${shape.toFixed(2)} times as high as wide`);
+  await shot('pdf');
+  await win.keyboard.press('ArrowRight');
+  await win.waitForFunction(() => document.querySelector('.word-page')?.shadowRoot?.textContent.includes('Dear landlord, the tap drips.'), null, { timeout: 8000 });
+  await shot('word');
+  await win.keyboard.press('ArrowRight'); assert.equal(await view.locator('.viewer-text pre').textContent({ timeout: 8000 }), '<b>plain</b> notes, zażółć');
+  await win.keyboard.press('ArrowRight'); await view.getByText('ZIP files can’t be shown here').waitFor({ timeout: 4000 });
+  await win.keyboard.press('ArrowRight'); await win.waitForFunction(() => { const i = document.querySelector('.viewer-picture img'); return i?.naturalWidth > 100 && i.src.startsWith('data:'); }, null, { timeout: 8000 });
+  ok('pictures, PDF, Word, text and TIFF files show inside the app');
+  assert.equal(await win.evaluate(() => window.zaphopDesktop.fileUrl('C:\\Windows\\win.ini')), null);
+  fs.rmSync(path.join(folder, 'one.png'));
+  await win.keyboard.press('ArrowRight'); await view.getByText('This file was moved or deleted').waitFor({ timeout: 4000 });
+  await win.keyboard.press('Escape'); await view.locator('.files').waitFor({ timeout: 4000 });
+  await win.keyboard.press('Escape'); await view.waitFor({ state: 'detached', timeout: 4000 });
+  ok('files outside the folder stay private, missing ones say so, and Esc steps back');
 
   await app.evaluate(({ app: a }, p) => { a.emit('second-instance', {}, ['ZapHop.exe', '--send', p]); }, gift);
   await phone.locator('.feed .in', { hasText: 'sent from explorer.txt' }).getByRole('button', { name: 'Save' }).waitFor({ timeout: 20000 });

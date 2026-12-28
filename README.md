@@ -71,7 +71,7 @@ flowchart TD
     R -->|deleted on delivery| D
 ```
 
-No internet at all? The Windows app can host a small page that your phone opens over the same Wi-Fi network or hotspot.
+No internet at all? The Windows app can host a small page that your phone opens over the same Wi-Fi network or hotspot. Text you write in ZapHop without internet waits, and sends itself when the connection returns.
 
 ## Privacy, plainly
 
@@ -115,7 +115,7 @@ npm run typecheck
 | Android | `npm run apk -w @zaphop/android` | `apps/android/release/ZapHop.apk` |
 | Extension | `npm run build -w @zaphop/extension` | `apps/extension/release/ZapHop-Extension.zip` |
 
-End-to-end tests drive the real apps against the real backend: `test:web`, `test:accounts`, `test:desktop`, `test:android` (the interface against a stand-in for the native layer) and `test:extension`. Keep `npm run dev` running next to them.
+End-to-end tests drive the real apps against the real backend: `test:web`, `test:accounts`, `test:desktop`, `test:android` (the interface against a stand-in for the native layer) and `test:extension`. Keep `npm run dev` running next to them. `test:desktop:own` runs the desktop test on a separate clipboard, so you can keep working.
 
 Bug reports and pull requests are welcome. Please include which two devices you were using.
 

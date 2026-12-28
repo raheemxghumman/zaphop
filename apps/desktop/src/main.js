@@ -34,7 +34,8 @@ else {
 
 function start() {
   loadSettings();
-  serveApp(app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(app.getAppPath(), '../web/dist-embedded'));
+  if (app.isPackaged) serveApp(path.join(process.resourcesPath, 'web'), path.join(process.resourcesPath, 'pdf'));
+  else serveApp(path.join(app.getAppPath(), '../web/dist-embedded'), path.join(app.getAppPath(), '../../node_modules/pdfjs-dist'));
   lockDown();
   createWindow();
   createTray();
@@ -155,6 +156,12 @@ handle('sink:abort', (id) => sinks.abort(id));
 handle('notify', (title, body) => { if (!win.isFocused()) notify(String(title), String(body)); });
 handle('reveal', (p) => { if (sinks.isOurs(p)) shell.showItemInFolder(path.normalize(p)); });
 handle('open', (p) => (sinks.isOurs(p) ? shell.openPath(path.normalize(p)) : 'refused'));
+handle('file:url', (p) => (sinks.isOurs(p) && fs.existsSync(path.normalize(p)) ? shareFile(path.normalize(p)) : null));
+handle('file:picture', async (p, size) => {
+  if (!sinks.isOurs(p)) return null;
+  const side = Math.min(Math.max(Number(size) || 400, 64), 2400);
+  try { return (await nativeImage.createThumbnailFromPath(path.normalize(p), { width: side, height: side })).toDataURL(); } catch { return null; }
+});
 handle('busy', (on) => {
   if (on && blocker === undefined) blocker = powerSaveBlocker.start('prevent-app-suspension');
   if (!on && blocker !== undefined) { powerSaveBlocker.stop(blocker); blocker = undefined; }

@@ -82,3 +82,4 @@ button:disabled { cursor: default; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 button .icon, a .icon { pointer-events: none; }
+@media (hover: hover) { * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; } }

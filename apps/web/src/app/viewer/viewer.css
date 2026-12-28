@@ -1,0 +1,30 @@
+.viewer { width: min(1080px, calc(100vw - 2.4rem)); height: min(860px, calc(100dvh - 2.4rem)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--text); box-shadow: var(--float); overflow: hidden; }
+.viewer:focus-visible { outline: 0; } .viewer[open] { display: flex; flex-direction: column; animation: rise 0.45s var(--out); } .viewer::backdrop { background: rgb(13 15 18 / 0.55); backdrop-filter: blur(6px); animation: fade 0.3s; }
+.viewer > header { display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--line); } .viewer > header .btn { background: var(--raised); flex: none; }
+.viewer-title { flex: 1; min-width: 0; padding-left: 0.3rem; } .viewer-title h2 { font-size: 1.12rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-wrap: nowrap; } .viewer-title p { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.files { flex: 1; min-height: 0; overflow-y: auto; align-content: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; padding: 1.2rem; background: var(--bg); }
+.files li { display: grid; min-width: 0; padding: 0.55rem 0.55rem 0.7rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); transition: border-color 0.2s, box-shadow 0.25s; } .files li:hover { border-color: var(--line-strong); box-shadow: var(--lift); }
+.files li > b { margin: 0.6rem 0.35rem 0; font-weight: 580; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .files li > small { margin: 0 0.35rem 0.6rem; color: var(--muted); font-size: 0.88rem; }
+.files .row { gap: 0.4rem; } .files .btn { flex: 1; background: var(--raised); padding-inline: 0.5rem; }
+.file-face { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--raised); cursor: zoom-in; } .file-face img, .file-face video { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; transition: transform 0.5s var(--out); pointer-events: none; } .file-face:hover :is(img, video) { transform: scale(1.03); }
+.face-icon { display: grid; justify-items: center; gap: 0.5rem; color: var(--signal); } .face-icon small { color: var(--muted); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.02em; }
+
+.viewer-body { position: relative; flex: 1; min-height: 0; display: grid; background: var(--bg); } .viewer-body > * { min-width: 0; min-height: 0; }
+.viewer-note { place-self: center; display: grid; justify-items: center; gap: 1rem; padding: 2rem; max-width: 26rem; text-align: center; color: var(--muted); } .viewer-note .icon { color: var(--signal); } .viewer-note .btn .icon { color: inherit; } .viewer-note audio { width: min(420px, 70vw); }
+.viewer-picture { display: grid; place-items: center; padding: 1.2rem; overflow: hidden; } .viewer-picture :is(img, video) { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 8px; box-shadow: var(--lift); object-fit: contain; user-select: none; }
+.viewer-text { overflow: auto; padding: 1.4rem 1.6rem; background: var(--surface); } .viewer-text pre { margin: 0; font: 0.92rem/1.6 ui-monospace, 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; tab-size: 4; } .viewer-text p { margin-top: 1.2rem; }
+.viewer-pages, .viewer-word { overflow: auto; } .viewer-pages { padding: 1.2rem 1.2rem 0.2rem; } .viewer-word { display: grid; align-content: start; } .word-page { user-select: text; }
+.pdf-page { position: relative; width: min(820px, 100%); margin: 0 auto 1rem; background: #fff; border-radius: 3px; box-shadow: 0 2px 14px rgb(0 0 0 / 0.18); overflow: hidden; } .pdf-page canvas { display: block; width: 100%; height: 100%; }
+.turn { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--float); transition: border-color 0.2s, transform 0.25s var(--out); } .turn:hover { border-color: var(--line-strong); } .turn:active { transform: scale(0.94); } .turn.left { left: 1rem; } .turn.right { right: 1rem; }
+
+/* The invisible, selectable text over a PDF page. The names are the ones pdf.js writes. */
+.textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; letter-spacing: normal; word-spacing: normal; text-align: initial; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; color-scheme: only light; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; } .textLayer .markedContent { display: contents; }
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.textLayer ::selection { background: rgb(255 90 31 / 0.35); color: transparent; }
+
+@media (max-width: 640px) {
+  .viewer { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } .viewer > header { flex-wrap: wrap; } .viewer-title { flex: 1 1 60%; } .viewer > header .btn[aria-label='Close'] { order: -1; margin-left: auto; } .viewer-title { order: -2; } .viewer > header .btn[aria-label='Back to all files'] { order: -3; }
+  .files { grid-template-columns: 1fr 1fr; gap: 0.7rem; padding: 0.8rem; } .files .btn .icon { display: none; }
+}

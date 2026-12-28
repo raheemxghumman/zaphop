@@ -1,7 +1,7 @@
 {
   "name": "@zaphop/desktop",
   "productName": "ZapHop",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Copy on one device, paste on another.",
@@ -32,6 +32,16 @@
       {
         "from": "../web/dist-embedded",
         "to": "web"
+      },
+      {
+        "from": "../../node_modules/pdfjs-dist",
+        "to": "pdf",
+        "filter": [
+          "cmaps/**",
+          "standard_fonts/**",
+          "wasm/**",
+          "LICENSE"
+        ]
       },
       {
         "from": "native/bin",

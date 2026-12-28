@@ -16,7 +16,12 @@ export interface DesktopBridge {
   };
   notify(title: string, body: string): void;
   reveal(path: string): void;
-  openPath(path: string): void;
+  /** An empty string when it worked. */
+  openPath(path: string): Promise<string>;
+  /** An address the page can load a received file from. Null when it is gone. */
+  fileUrl(path: string): Promise<string | null>;
+  /** A picture drawn by Windows, for formats browsers cannot show. */
+  picture(path: string, size: number): Promise<string | null>;
   /** `path` is a one-off address the page can fetch. */
   onOpenFiles(fn: (files: { name: string; path: string; size: number }[]) => void): void;
   busy(on: boolean): void;

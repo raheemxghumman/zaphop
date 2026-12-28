@@ -3,11 +3,14 @@ import type { Icon as Glyph } from '@phosphor-icons/react';
 import { AndroidLogoIcon as AndroidLogo } from '@phosphor-icons/react/dist/csr/AndroidLogo';
 import { AppleLogoIcon as AppleLogo } from '@phosphor-icons/react/dist/csr/AppleLogo';
 import { ArrowClockwiseIcon as ArrowClockwise } from '@phosphor-icons/react/dist/csr/ArrowClockwise';
+import { ArrowLeftIcon as ArrowLeft } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { ArrowRightIcon as ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { ArrowsLeftRightIcon as ArrowsLeftRight } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight';
 import { BellIcon as Bell } from '@phosphor-icons/react/dist/csr/Bell';
 import { BrowserIcon as Browser } from '@phosphor-icons/react/dist/csr/Browser';
 import { ChartBarIcon as ChartBar } from '@phosphor-icons/react/dist/csr/ChartBar';
+import { CaretLeftIcon as CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft';
+import { CaretRightIcon as CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { CheckIcon as Check } from '@phosphor-icons/react/dist/csr/Check';
 import { ClipboardTextIcon as ClipboardText } from '@phosphor-icons/react/dist/csr/ClipboardText';
 import { CopySimpleIcon as CopySimple } from '@phosphor-icons/react/dist/csr/CopySimple';
@@ -18,6 +21,15 @@ import { DevicesIcon as Devices } from '@phosphor-icons/react/dist/csr/Devices';
 import { DownloadSimpleIcon as DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 import { ExportIcon as Export } from '@phosphor-icons/react/dist/csr/Export';
 import { FileIcon as File } from '@phosphor-icons/react/dist/csr/File';
+import { FileDocIcon as FileDoc } from '@phosphor-icons/react/dist/csr/FileDoc';
+import { FilePdfIcon as FilePdf } from '@phosphor-icons/react/dist/csr/FilePdf';
+import { FilePptIcon as FilePpt } from '@phosphor-icons/react/dist/csr/FilePpt';
+import { FileTextIcon as FileText } from '@phosphor-icons/react/dist/csr/FileText';
+import { FileXlsIcon as FileXls } from '@phosphor-icons/react/dist/csr/FileXls';
+import { FileZipIcon as FileZip } from '@phosphor-icons/react/dist/csr/FileZip';
+import { FilesIcon as Files } from '@phosphor-icons/react/dist/csr/Files';
+import { FilmStripIcon as FilmStrip } from '@phosphor-icons/react/dist/csr/FilmStrip';
+import { FolderOpenIcon as FolderOpen } from '@phosphor-icons/react/dist/csr/FolderOpen';
 import { GearSixIcon as GearSix } from '@phosphor-icons/react/dist/csr/GearSix';
 import { GithubLogoIcon as GithubLogo } from '@phosphor-icons/react/dist/csr/GithubLogo';
 import { GlobeHemisphereWestIcon as Globe } from '@phosphor-icons/react/dist/csr/GlobeHemisphereWest';
@@ -30,6 +42,7 @@ import { LockSimpleIcon as LockSimple } from '@phosphor-icons/react/dist/csr/Loc
 import { MagnifyingGlassIcon as MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { MapPinIcon as MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
 import { MoonIcon as Moon } from '@phosphor-icons/react/dist/csr/Moon';
+import { MusicNotesIcon as MusicNotes } from '@phosphor-icons/react/dist/csr/MusicNotes';
 import { PaperPlaneTiltIcon as PaperPlaneTilt } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
 import { PaperclipIcon as Paperclip } from '@phosphor-icons/react/dist/csr/Paperclip';
 import { PlusIcon as Plus } from '@phosphor-icons/react/dist/csr/Plus';
@@ -52,6 +65,8 @@ const ICONS = {
   hop: PaperPlaneTilt, copy: CopySimple, paste: ClipboardText, clip: Paperclip, send: ArrowRight, link: LinkSimple, plus: Plus, check: Check,
   close: X, file: File, image: Image, text: TextAa, pin: MapPin, key: Key, download: DownloadSimple, share: Export, gear: GearSix,
   devices: Devices, people: UsersThree, retry: ArrowClockwise, swap: ArrowsLeftRight, trash: Trash, qr: QrCode, lock: LockSimple,
+  back: ArrowLeft, files: Files, left: CaretLeft, right: CaretRight, folder: FolderOpen,
+  pdf: FilePdf, word: FileDoc, sheet: FileXls, slides: FilePpt, archive: FileZip, note: FileText, video: FilmStrip, audio: MusicNotes,
   wifi: WifiHigh, globe: Globe, bell: Bell, chart: ChartBar, sun: Sun, moon: Moon, user: UserCircle, search: MagnifyingGlass, github: GithubLogo,
 } satisfies Record<string, Glyph>;
 

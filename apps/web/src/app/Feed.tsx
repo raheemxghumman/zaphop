@@ -1,7 +1,8 @@
 import { ago, bytes, HopError, timeLeft, type Entry, type Space } from '@zaphop/core';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { hop, useHop } from '../lib/hop';
+import { iconOf, previewOf } from '../lib/preview';
 import { saveFiles } from '../platform/files';
 import { desktop } from '../platform/native';
 import { Icon } from '../ui/icons';
@@ -10,6 +11,9 @@ import { CopyButton, toast } from '../ui/bits';
 import { Segmented } from '../ui/Segmented';
 
 const ROUTE = { wifi: 'over Wi-Fi', internet: 'over the internet', relay: 'encrypted, by relay' } as const;
+
+// Only the desktop app shows files itself, so the website does not carry this.
+const Viewer = import.meta.env.MODE === 'production' ? null : lazy(() => import('./viewer/Viewer'));
 
 type Filter = 'all' | 'text' | 'file';
 
@@ -60,6 +64,7 @@ function TextRow({ e }: { e: Entry }) {
       <Who e={e} />
       <p className={`said ${long && !all ? 'clip' : ''}`}>{e.kind === 'link' ? <a href={e.text!.trim()} target="_blank" rel="noopener noreferrer">{e.text}</a> : e.text}</p>
       {e.status === 'failed' && <p className="error">{new HopError(e.error ?? '').message}</p>}
+      {e.status === 'waiting' && <p className="held"><Icon name="retry" size={16} />No internet. Sends by itself when you’re back online.</p>}
       <div className="row">
         {e.status === 'failed' && hop.canRetry(e.id) ? <button className="btn small" onClick={() => hop.retry(e.id)}><Icon name="retry" />Try again</button>
           : <CopyButton text={e.text!} className="btn small" />}
@@ -75,6 +80,7 @@ function FileRow({ e }: { e: Entry }) {
   const busy = e.status === 'moving' || e.status === 'connecting';
   const part = e.size ? Math.min(1, (e.moved ?? 0) / e.size) : 0;
   const first = e.files?.[0];
+  const [viewing, setViewing] = useState(false);
   const state = e.status === 'asking' ? (e.dir === 'in' ? '' : 'Waiting for them to accept')
     : e.status === 'connecting' ? 'Finding the fastest way'
     : e.status === 'moving' ? [`${bytes(e.moved ?? 0)} of ${bytes(e.size ?? 0)}`, e.speed ? `${bytes(e.speed)}/s` : '', timeLeft(e.size ?? 0, e.moved ?? 0, e.speed ?? 0)].filter(Boolean).join(', ')
@@ -83,16 +89,19 @@ function FileRow({ e }: { e: Entry }) {
   return (
     <>
       <Who e={e} />
-      <p className="filename"><Icon name={n === 1 && first!.type.startsWith('image/') ? 'image' : 'file'} size={28} weight="duotone" /><span><b>{n === 1 ? first!.name : `${n} files`}</b><small>{state || bytes(e.size ?? 0)}</small></span></p>
+      <p className="filename"><Icon name={n === 1 ? iconOf(first!) : 'files'} size={28} weight="duotone" /><span><b>{n === 1 ? first!.name : `${n} files`}</b><small>{state || bytes(e.size ?? 0)}</small></span></p>
       {busy && <div className="bar" role="progressbar" aria-valuenow={Math.round(part * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${part})` }} /></div>}
       {e.status === 'failed' && <p className="error">{new HopError(e.error ?? '').message}</p>}
+      {viewing && Viewer && <Suspense fallback={null}><Viewer files={e.files!.filter((f) => f.path)} from={e.peer.name} onClose={() => setViewing(false)} /></Suspense>}
       <div className={first?.path ? 'row three' : 'row'}>
         {e.status === 'asking' && e.dir === 'in' && <>
           <button className="btn primary small" onClick={() => hop.accept(e.id)}>Accept</button>
           <button className="btn small" onClick={() => hop.decline(e.id)}>Decline</button></>}
         {(busy || (e.status === 'asking' && e.dir === 'out')) && <button className="btn small" onClick={() => hop.cancel(e.id)}>Cancel</button>}
         {e.status === 'done' && e.dir === 'in' && (first?.path
-          ? <><button className="btn primary small" onClick={() => desktop?.openPath(first.path!)}>Open</button><CopyButton className="btn small" copy={() => desktop!.copyFiles(e.files!.map((f) => f.path!))} /><button className="btn small" title="Show in folder" aria-label="Show in folder" onClick={() => desktop?.reveal(first.path!)}>Folder</button></>
+          ? <>{Viewer && (n > 1 || previewOf(first))
+            ? <button className="btn primary small" onClick={() => setViewing(true)}>View</button>
+            : <button className="btn primary small" onClick={() => void desktop?.openPath(first.path!)}>Open</button>}<CopyButton className="btn small" copy={() => desktop!.copyFiles(e.files!.map((f) => f.path!))} /><button className="btn small" title="Show in folder" aria-label="Show in folder" onClick={() => desktop?.reveal(first.path!)}>Folder</button></>
           : first?.uri
           ? <><button className="btn primary small" onClick={() => void android!.open(first).catch(() => toast('No app on this phone opens that. It’s in Download, ZapHop.'))}>Open</button><button className="btn small" onClick={() => void android!.share(e.files!)}><Icon name="share" />Share</button></>
           : <button className="btn primary small" onClick={async () => { if (!(await saveFiles(e.files!))) toast('That file is no longer on this device. Ask for it again.', { tone: 'bad' }); }}><Icon name="download" />Save</button>)}

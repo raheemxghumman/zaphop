@@ -68,4 +68,5 @@ form { display: grid; gap: 1rem; width: 100%; } form .btn:not(.wide) { justify-s
   .toasts { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
 }
 /* Open, Copy, Folder and the cross stay on one line in the narrow list. */
-.row.three { gap: 0.4rem; } .row.three .btn .icon { display: none; }
+.row.three { gap: 0.4rem; } .row.three .btn { padding-inline: 0.62rem; } .row.three .btn .icon { display: none; }
+.held { display: flex; align-items: center; gap: 0.45rem; margin: -0.3rem 0 0.75rem; font-size: 0.92rem; color: var(--signal-text); }

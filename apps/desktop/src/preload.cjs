@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('zaphopDesktop', {
   notify: call('notify'),
   reveal: call('reveal'),
   openPath: call('open'),
+  fileUrl: call('file:url'),
+  picture: call('file:picture'),
   onOpenFiles: (fn) => { listen('open-files')(fn); void ipcRenderer.invoke('ready'); },
   busy: call('busy'),
   getSettings: call('settings:get'),

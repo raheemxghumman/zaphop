@@ -22,6 +22,7 @@
     "test:tabs": "node scripts/test-tabs.mjs",
     "test:landing": "node scripts/test-landing.mjs",
     "test:accounts": "node scripts/test-accounts.mjs",
+    "test:desktop:own": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/isolated.ps1 -Line \"set ISOLATED=1&& set IN_USE=1&& node scripts/test-desktop.mjs\" -Log .shots/r-desktop.txt",
     "test:desktop": "node scripts/test-desktop.mjs",
     "test:android": "node scripts/test-android.mjs",
     "test:extension": "node scripts/test-extension.mjs",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.121.0",
+    "jszip": "^3.10.2",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
