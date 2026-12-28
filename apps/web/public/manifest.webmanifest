@@ -1,0 +1,11 @@
+{
+  "name": "ZapHop", "short_name": "ZapHop", "id": "/app", "start_url": "/app", "scope": "/", "display": "standalone",
+  "description": "Copy on one device, paste on another.", "background_color": "#2b3bff", "theme_color": "#2b3bff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": { "action": "/share", "method": "POST", "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "files", "accept": ["*/*"] }] } }
+}
