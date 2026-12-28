@@ -27,7 +27,7 @@ Put a keystore and a file named `android-key.json` in `.secrets/`:
 { "file": "zaphop.jks", "alias": "zaphop", "password": "…" }
 ```
 
-Keep both safe. Android only installs an update if it is signed with the same key. Without them, builds use the debug key. Put your key’s SHA-256 fingerprint in `apps/web/public/.well-known/assetlinks.json`, so join links open the app.
+Keep both safe. Android only installs an update if it is signed with the same key. Without them, builds use the debug key. Put your key’s SHA-256 fingerprint in `apps/web/public/assetlinks.json`, so join links open the app.
 
 ## Good to know
 

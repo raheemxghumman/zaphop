@@ -26,9 +26,12 @@ for (const f of fs.readdirSync(dist, { recursive: true })) {
   const full = path.join(dist, f);
   if (fs.statSync(full).isFile()) files[f.replaceAll('\\', '/')] = fs.readFileSync(full);
 }
-for (const must of ['index.html', '_redirects', '_headers', 'sw.js', 'og.png', 'manifest.webmanifest', '.well-known/assetlinks.json']) {
+for (const must of ['index.html', '_redirects', '_headers', 'sw.js', 'og.png', 'manifest.webmanifest', 'assetlinks.json']) {
   if (!files[must]) throw new Error(`The build is missing ${must}`);
 }
+// Netlify silently drops files whose path starts with a dot.
+const dropped = Object.keys(files).filter((f) => f.split('/').some((part) => part.startsWith('.')));
+if (dropped.length) throw new Error(`Netlify would skip ${dropped.join(', ')}`);
 const zip = zipSync(files);
 console.log(`Build is complete: ${Object.keys(files).length} files, ${(zip.length / 1e6).toFixed(1)} MB zipped`);
 
@@ -40,4 +43,5 @@ const site = mine ?? await netlify('/sites', { method: 'POST', headers: { 'conte
 let d = await netlify(`/sites/${site.id}/deploys`, { method: 'POST', headers: { 'content-type': 'application/zip' }, body: zip });
 while (!['ready', 'error'].includes(d.state)) { await new Promise((r) => setTimeout(r, 2000)); d = await netlify(`/deploys/${d.id}`); }
 if (d.state === 'error') throw new Error(d.error_message);
-console.log(`Live at ${site.ssl_url}`);
+const seen = await fetch(site.ssl_url);
+console.log(seen.ok ? `Live at ${site.ssl_url}` : `Deployed, but visitors get ${seen.status}. Check the access settings of the site.`);
