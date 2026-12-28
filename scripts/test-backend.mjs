@@ -69,7 +69,7 @@ try {
   pass('Shortcut "Get" works even if the web app already saw the text');
 
   const t1 = Date.now();
-  await fetch(`${url}/functions/v1/hop/send?code=${sc}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: 'from iphone 🐇' });
+  await fetch(`${url}/functions/v1/hop/send?code=${sc}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "from iphone 🐇" }) });
   console.log(`     Shortcut send: ${Date.now() - t1} ms`);
   assert.equal((await rpc('zh_pull', { p_token: pc.token })).at(-1).body, 'from iphone 🐇');
   const photo = crypto.randomBytes(300_000);

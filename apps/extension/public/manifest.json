@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "ZapHop: copy here, paste there",
+  "short_name": "ZapHop",
+  "version": "1.0.0",
+  "description": "Send what you copy to your other devices, and paste what they send. No account needed.",
+  "minimum_chrome_version": "116",
+  "homepage_url": "https://github.com/raheemxghumman/zaphop",
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "ZapHop", "default_icon": { "16": "icon-16.png", "32": "icon-32.png" } },
+  "background": { "service_worker": "sw.js", "type": "module" },
+  "permissions": ["storage", "contextMenus", "notifications", "clipboardRead", "clipboardWrite", "offscreen", "downloads", "alarms", "scripting"],
+  "host_permissions": ["https://gunmrscpdbydjmbifvad.supabase.co/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+Z" } },
+    "send-clipboard": { "suggested_key": { "default": "Alt+Shift+C" }, "description": "Send what I copied" }
+  }
+}

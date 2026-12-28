@@ -1,12 +1,12 @@
 // The real Windows app, hidden, paired with a browser. Needs: npm run dev, npm run web -w @zaphop/desktop
 // Uses the system clipboard, and puts text or copied files back afterwards.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron, chromium } from 'playwright';
+import { copiedFiles as files, putFilesBack } from './clipboard.mjs';
 import { root } from './env.mjs';
 
 const BASE = process.env.BASE ?? 'http://localhost:5173';
@@ -17,11 +17,6 @@ const ok = (n, x = '') => console.log(`ok   ${n} ${x}`);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const gift = path.join(data, 'sent from explorer.txt');
 fs.writeFileSync(gift, 'hello from the Send to menu');
-
-const ps = (script, input = '') => execFileSync('powershell', ['-NoProfile', '-STA', '-Command', `Add-Type -AssemblyName System.Windows.Forms; ${script}`], { input, encoding: 'utf8', env: { ...process.env, ZH_KEPT: input } }).trim();
-// Files somebody has copied in Explorer: remember the list, and whether it was a cut.
-const files = ps(`$d=[Windows.Forms.Clipboard]::GetDataObject(); if($d.GetDataPresent('FileDrop')){ $e=$d.GetData('Preferred DropEffect'); $n=5; if($e){$n=$e.ReadByte()}; ConvertTo-Json -Compress @{ effect=$n; files=@($d.GetData('FileDrop')) } }`);
-const putFilesBack = () => ps(`$k=$env:ZH_KEPT | ConvertFrom-Json; $l=New-Object Collections.Specialized.StringCollection; $k.files | % { [void]$l.Add($_) }; $d=New-Object Windows.Forms.DataObject; $d.SetFileDropList($l); $d.SetData('Preferred DropEffect',(New-Object IO.MemoryStream(,[byte[]]($k.effect,0,0,0)))); [Windows.Forms.Clipboard]::SetDataObject($d,$true); [Windows.Forms.Clipboard]::GetFileDropList().Count`, files);
 
 const app = await _electron.launch({
   executablePath: path.join(root, 'node_modules/electron/dist/electron.exe'),

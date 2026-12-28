@@ -1,0 +1,14 @@
+{
+  "name": "@zaphop/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ZapHop for Chrome, Edge, Brave and Arc.",
+  "scripts": {
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && node scripts/zip.mjs"
+  },
+  "dependencies": { "@zaphop/core": "*" },
+  "devDependencies": { "@types/chrome": "^0.1.0", "fflate": "^0.8.2" }
+}
