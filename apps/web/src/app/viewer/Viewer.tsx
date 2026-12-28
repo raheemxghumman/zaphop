@@ -24,6 +24,8 @@ function useSource(file: SavedFile): Source {
 }
 
 const copy = (files: SavedFile[]) => desktop!.copyFiles(files.map((f) => f.path!));
+/** For terminals: they paste text, and only the first of several copied files. */
+const paths = (files: SavedFile[]) => files.map((f) => `"${f.path}"`).join(' ');
 const open = (f: SavedFile) => void desktop!.openPath(f.path!).then((problem) => problem && toast('Windows couldn’t open that file.', { tone: 'bad' }));
 
 /** Received files, like a folder. Each one can be looked at, copied and opened. */
@@ -63,7 +65,8 @@ export default function Viewer({ files, from, onClose }: { files: SavedFile[]; f
           <p>{file ? `${bytes(file.size)}${many ? `, ${at! + 1} of ${files.length}` : ''}` : `${bytes(files.reduce((n, f) => n + f.size, 0))}, from ${from}`}</p>
         </div>
         <CopyButton key={at ?? 'all'} className="btn small" label={file ? 'Copy' : 'Copy all'} copy={() => copy(file ? [file] : files)} />
-        {file && <button className="btn small" onClick={() => open(file)}>Open</button>}
+        {file ? <button className="btn small" onClick={() => open(file)}>Open</button>
+          : <CopyButton key="paths" className="btn small" label="Copy paths" text={paths(files)} />}
         <button className="btn small" aria-label="Show in folder" title="Show in folder" onClick={() => desktop!.reveal((file ?? files[0]!).path!)}><Icon name="folder" size={18} />Folder</button>
         <button className="btn small square" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
       </header>

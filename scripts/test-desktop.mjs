@@ -159,7 +159,10 @@ try {
     assert.deepEqual(clipboardNow(), { files: [all[1]], image: '50x90' });
     await view.getByRole('button', { name: 'Copy all' }).click(); await view.locator('header').getByRole('button', { name: 'Copied' }).waitFor({ timeout: 8000 });
     assert.deepEqual(clipboardNow(), { files: all, image: '' });
-    ok('one file can be copied by itself, and Copy all copies every one');
+    await view.getByRole('button', { name: 'Copy paths' }).click(); await win.waitForTimeout(600);
+    assert.equal(await app.evaluate(async ({ clipboard }) => await clipboard.readText()), all.map((p) => `"${p}"`).join(' '));
+    await phone.waitForTimeout(1500); assert.equal(await phone.getByText('backup.zip"').count(), 0); // paths stay on the laptop
+    ok('one file can be copied by itself, all of them together, or their paths as text');
   }
   await view.getByRole('button', { name: 'View one.png' }).click();
   await win.waitForFunction(() => document.querySelector('.viewer-picture img')?.naturalWidth === 80, null, { timeout: 8000 });
