@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZapHop</title>
+<style>
+:root{--bg:#eceef1;--card:#fff;--t:#14161a;--m:#59616e;--l:#d3d7dd;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f12;--card:#16191e;--t:#f1f3f6;--m:#a3abb8;--l:#2b3038}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:17px/1.5 system-ui,sans-serif;padding:1.2rem}
+main{max-width:34rem;margin:auto;display:grid;gap:1rem}h1{font-size:1.7rem;margin:.3rem 0 0;letter-spacing:-.02em}h2{font-size:1.15rem;margin:0 0 .7rem}
+section{background:var(--card);border:1px solid var(--l);border-radius:22px;padding:1.2rem}textarea{width:100%;min-height:6.5rem;font:inherit;color:inherit;background:none;border:1.5px solid var(--l);border-radius:14px;padding:.8rem;margin-bottom:.9rem}
+button{font:600 1rem system-ui,sans-serif;border:0;border-radius:14px;padding:.85rem 1.2rem;background:#ff5a1f;color:#14161a;width:100%;transition:transform .2s}button:active{transform:scale(.98)}
+#file{background:var(--t);color:var(--bg);margin-top:.7rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0 0 .9rem;max-height:40vh;overflow:auto}p{margin:0;color:var(--m)}
+</style></head><body><main><h1>Connected to your laptop</h1><p id="s" role="status">No internet needed.</p>
+<section><h2>Send to the laptop</h2><textarea id="t" aria-label="Text to send" placeholder="Type or paste"></textarea><button id="send">Send text</button><button id="file">Send a file</button><input id="f" type="file" multiple hidden></section>
+<section><h2>From the laptop</h2><pre id="got">Copy something on the laptop and it shows up here.</pre><button id="copy" hidden>Copy</button></section></main>
+<script>
+const $=i=>document.getElementById(i),say=m=>$('s').textContent=m;let n=0,text='';
+$('send').onclick=async()=>{const v=$('t').value;if(!v.trim())return;try{const r=await fetch('text',{method:'POST',body:v});if(!r.ok)throw 0;$('t').value='';say('Sent. It is ready to paste on the laptop.')}catch{say('Not sent. Check that both are on the same network.')}};
+$('file').onclick=()=>$('f').click();
+$('f').onchange=async()=>{for(const f of $('f').files)await new Promise(d=>{const x=new XMLHttpRequest();x.open('POST','file?name='+encodeURIComponent(f.name));x.upload.onprogress=e=>say(f.name+': '+Math.round(e.loaded/e.total*100)+'%');x.onload=()=>{say(x.status===200?f.name+' is on the laptop.':'That file did not go through. Try again.');d()};x.onerror=()=>{say('That file did not go through. Try again.');d()};x.send(f)});$('f').value=''};
+// Plain http pages may not use the modern clipboard API.
+$('copy').onclick=()=>{const a=document.createElement('textarea');a.value=text;a.readOnly=true;document.body.append(a);a.select();a.setSelectionRange(0,text.length);say(document.execCommand('copy')?'Copied.':'Hold the text to copy it.');a.remove()};
+(async function look(){try{const r=await(await fetch('latest')).json();if(r.n!==n){n=r.n;text=r.text;$('got').textContent=text;$('copy').hidden=!text}}catch{}setTimeout(look,1200)})();
+</script></body></html>

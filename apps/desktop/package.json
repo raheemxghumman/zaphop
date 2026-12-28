@@ -1,0 +1,68 @@
+{
+  "name": "@zaphop/desktop",
+  "productName": "ZapHop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Copy on one device, paste on another.",
+  "author": "raheemxghumman",
+  "license": "MIT",
+  "repository": "github:raheemxghumman/zaphop",
+  "main": "src/main.js",
+  "scripts": {
+    "web": "npm run build -w @zaphop/web -- --mode embedded",
+    "icons": "node scripts/make-icons.mjs",
+    "start": "electron .",
+    "dist": "npm run web && npm run icons && electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "app.zaphop.desktop",
+    "productName": "ZapHop",
+    "artifactName": "ZapHop-Setup.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist-embedded",
+        "to": "web"
+      },
+      {
+        "from": "native/bin",
+        "to": "native",
+        "filter": [
+          "*.exe"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "include": "build/installer.nsh",
+      "deleteAppDataOnUninstall": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "raheemxghumman",
+      "repo": "zaphop"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6"
+  }
+}
