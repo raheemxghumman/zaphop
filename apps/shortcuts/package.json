@@ -1,0 +1,8 @@
+{
+  "name": "@zaphop/shortcuts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The iPhone Shortcuts, written as code.",
+  "scripts": { "build": "node build.mjs" }
+}

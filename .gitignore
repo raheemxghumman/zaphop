@@ -32,3 +32,6 @@ apps/android/android/app/src/main/assets/public/
 *.log
 .shots/
 .preview/
+
+# Built Shortcuts
+apps/shortcuts/unsigned/

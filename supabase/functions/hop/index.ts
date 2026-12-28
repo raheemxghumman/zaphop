@@ -81,6 +81,12 @@ const EXTENSIONS: Record<string, string> = {
   'video/quicktime': 'mov', 'video/mp4': 'mp4', 'application/pdf': 'pdf', 'application/zip': 'zip',
 };
 
+/** Names may arrive percent-encoded, or as UTF-8 bytes in a header. */
+function readable(name: string) {
+  try { name = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(name, (c) => c.charCodeAt(0))); } catch { /* already text */ }
+  try { return decodeURIComponent(name).slice(0, 200); } catch { return name.slice(0, 200); }
+}
+
 /** Shortcut "Send": the request body is whatever was copied or shared. */
 async function shortcutSend(req: Request, url: URL, token: string) {
   const type = (req.headers.get('content-type') ?? 'text/plain').split(';')[0].trim();
@@ -101,8 +107,10 @@ async function shortcutSend(req: Request, url: URL, token: string) {
   } else {
     if (bytes.length > MAX_FILE) throw new HopError('too_big');
     const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
-    const name = decodeURIComponent(url.searchParams.get('name') ?? req.headers.get('x-name') ?? '')
-      || `iPhone ${stamp}.${EXTENSIONS[type] ?? 'bin'}`;
+    const given = readable(url.searchParams.get('name') ?? req.headers.get('x-title') ?? '');
+    const ext = EXTENSIONS[type] ?? 'bin';
+    // Shortcuts passes names without their extension.
+    const name = !given ? `iPhone ${stamp}.${ext}` : /\.[a-z0-9]{1,5}$/i.test(given) ? given : `${given}.${ext}`;
     const slot = await rpc('zh_relay_begin', {
       p_token: token, p_size: bytes.length, p_meta: { name: name.slice(0, 200), type, sealed: false },
     }) as { item: string; path: string };
