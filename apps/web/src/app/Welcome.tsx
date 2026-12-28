@@ -45,14 +45,14 @@ export default function Welcome({ then }: { then?: () => void }) {
               </>
             )}
             {error && <p className="error" role="alert">{error}</p>}
-            <button className="key volt wide" disabled={busy || (how === 'code' && codeFrom(code).length < 6)}>{busy ? 'Setting up…' : how === 'code' ? 'Join' : 'Start hopping'}</button>
+            <button className="btn primary wide" disabled={busy || (how === 'code' && codeFrom(code).length < 6)}>{busy ? 'Setting up…' : how === 'code' ? 'Join' : 'Start hopping'}</button>
           </form>
         )}
         {how === 'account' && <AccountForm start="in" before={async () => { if (!hop.deviceId) await hop.create(name); }} onDone={() => { then?.(); go('/app'); }} />}
         <div className="welcome-alt">
-          {how !== 'fresh' && <button className="key small" onClick={() => setHow('fresh')}>Start fresh</button>}
-          {how !== 'code' && <button className="key small" onClick={() => setHow('code')}>I have a code</button>}
-          {how !== 'account' && <button className="key small" onClick={() => setHow('account')}>Sign in</button>}
+          {how !== 'fresh' && <button className="btn small" onClick={() => setHow('fresh')}>Start fresh</button>}
+          {how !== 'code' && <button className="btn small" onClick={() => setHow('code')}>I have a code</button>}
+          {how !== 'account' && <button className="btn small" onClick={() => setHow('account')}>Sign in</button>}
         </div>
       </div>
     </div>

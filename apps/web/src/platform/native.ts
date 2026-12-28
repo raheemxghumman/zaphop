@@ -15,8 +15,8 @@ export interface DesktopBridge {
   notify(title: string, body: string): void;
   reveal(path: string): void;
   openPath(path: string): void;
+  /** `path` is a one-off address the page can fetch. */
   onOpenFiles(fn: (files: { name: string; path: string; size: number }[]) => void): void;
-  readFile(path: string): Promise<File>;
   busy(on: boolean): void;
   getSettings(): Promise<DesktopSettings>;
   setSettings(s: Partial<DesktopSettings>): Promise<DesktopSettings>;

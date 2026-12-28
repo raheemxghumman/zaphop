@@ -22,7 +22,7 @@ export default function AccountForm({ start = 'up', before, onDone }: { start?: 
       <label className="field"><span>Password</span><input className="input" type="password" required value={password} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} onChange={(e) => setPassword(e.target.value)} />
         {mode === 'up' && <small>At least 8 characters. Keep it somewhere safe.</small>}</label>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="key cobalt wide" disabled={busy}>{busy ? 'One moment…' : mode === 'up' ? 'Create account' : 'Sign in'}</button>
+      <button className="btn dark wide" disabled={busy}>{busy ? 'One moment…' : mode === 'up' ? 'Create account' : 'Sign in'}</button>
       <button type="button" className="textlink" onClick={() => { setMode(mode === 'up' ? 'in' : 'up'); setError(''); }}>
         {mode === 'up' ? 'I already have an account' : 'Create an account instead'}
       </button>

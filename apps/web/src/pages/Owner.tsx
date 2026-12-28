@@ -11,6 +11,7 @@ import { kindLabel } from '../platform/detect';
 import { Icon, Mark, type IconName } from '../ui/icons';
 import { Columns, Bars, type Point } from '../ui/charts';
 import { oops, toast, Toasts, useAction } from '../ui/bits';
+import { Segmented } from '../ui/Segmented';
 
 interface Stats {
   totals: Record<'devices' | 'online' | 'activeDay' | 'activeWeek' | 'accounts' | 'personalSpaces' | 'multiDevice' | 'sharedSpaces' | 'shortcuts', number>;
@@ -45,7 +46,7 @@ export default function Owner() {
         }); }}>
           <label className="field"><span>Owner code</span><input className="input" value={code} autoComplete="off" onChange={(e) => setCode(e.target.value)} /><small>Works once, for one account.</small></label>
           {claim.error && <p className="error" role="alert">{claim.error}</p>}
-          <button className="key volt wide" disabled={claim.busy || !code.trim()}>Unlock</button>
+          <button className="btn primary wide" disabled={claim.busy || !code.trim()}>Unlock</button>
         </form>
       )}
       <Link className="textlink" to="/app">Back to ZapHop</Link>
@@ -73,13 +74,11 @@ function Dashboard() {
       <header className="owner-top">
         <Link to="/app" className="brand" aria-label="Back to ZapHop"><Mark size={36} /></Link>
         <h1>Owner dashboard</h1>
-        <div className="seg" role="radiogroup" aria-label="Time range">
-          {RANGES.map((r) => <button key={r} role="radio" aria-checked={days === r} className={`key small ${days === r ? 'cobalt down' : ''}`} onClick={() => setDays(r)}>{r} days</button>)}
-        </div>
+        <Segmented label="Time range" value={days} onChange={setDays} options={RANGES.map((r) => ({ value: r as number, label: `${r} days` }))} />
       </header>
 
       <section className="now">
-        <Figure icon="bolt" n={s.totals.online} label="devices online now" big />
+        <Figure icon="wifi" n={s.totals.online} label="devices online now" big />
         <Figure n={s.totals.activeDay} label="active in 24 hours" />
         <Figure n={s.totals.activeWeek} label="active in 7 days" />
         <Figure n={s.totals.devices} label="devices in total" />
@@ -127,7 +126,7 @@ function Dashboard() {
           {s.feedback.map((f) => (
             <li key={f.id} className={f.handled ? 'handled' : ''}>
               <span><p className="said">{f.body}</p><small>{ago(f.createdAt)}{f.contact && <>, <a href={`mailto:${f.contact}`}>{f.contact}</a></>}</small></span>
-              <button className="key small" onClick={() => void hop.api.rpc('admin_feedback', { p_id: f.id, p_handled: !f.handled }, false).then(load, oops)}>{f.handled ? 'Reopen' : 'Done'}</button>
+              <button className="btn small" onClick={() => void hop.api.rpc('admin_feedback', { p_id: f.id, p_handled: !f.handled }, false).then(load, oops)}>{f.handled ? 'Reopen' : 'Done'}</button>
             </li>
           ))}
         </ul>
@@ -148,14 +147,14 @@ function Dashboard() {
 
 const Row = ({ k, v }: { k: string; v: ReactNode }) => <div><dt>{k}</dt><dd>{v}</dd></div>;
 const Figure = ({ n, label, icon, big }: { n: number; label: string; icon?: IconName; big?: boolean }) => (
-  <div className={big ? 'figure big' : 'figure'}>{icon && <Icon name={icon} size={30} fill />}<b>{n.toLocaleString()}</b><span>{label}</span></div>
+  <div className={big ? 'figure big' : 'figure'}>{icon && <Icon name={icon} size={28} weight="duotone" />}<b>{n.toLocaleString()}</b><span>{label}</span></div>
 );
 function Limit({ label, used, max }: { label: string; used: number; max: number }) {
   const part = Math.min(1, used / max);
   return (
     <div className="limit">
       <p><b>{label}</b><span>{bytes(used)} of {bytes(max)}{part > 0.8 && ', nearly full'}</span></p>
-      <div className="bar" role="meter" aria-label={label} aria-valuenow={Math.round(part * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${Math.max(part, 0.004)})`, background: part > 0.8 ? 'var(--red)' : undefined }} /></div>
+      <div className="bar" role="meter" aria-label={label} aria-valuenow={Math.round(part * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${Math.max(part, 0.004)})`, background: part > 0.8 ? 'var(--bad)' : undefined }} /></div>
     </div>
   );
 }
@@ -179,7 +178,7 @@ function Config({ config, onSaved }: { config: PublicConfig; onSaved: () => unkn
       }).then((ok) => ok && toast('Live now')); }}>
         {FIELDS.map(([k, label, hint]) => <label key={k} className="field"><span>{label}</span><input className="input" type={k === 'announcement' ? 'text' : 'url'} value={v[k] ?? ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} />{hint && <small>{hint}</small>}</label>)}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="key cobalt" disabled={busy || !changed.length}>Save</button>
+        <button className="btn dark" disabled={busy || !changed.length}>Save</button>
       </form>
     </section>
   );

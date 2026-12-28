@@ -37,6 +37,6 @@ export function Scanner({ onCode }: { onCode: (text: string) => void }) {
     return () => { stop = true; stream?.getTracks().forEach((t) => t.stop()); };
   }, [open]);
   return open
-    ? <div className="scanner"><video ref={video} playsInline muted /><button type="button" className="key small" onClick={() => setOpen(false)}>Stop</button></div>
-    : <><button type="button" className="key wide" onClick={() => setOpen(true)}><Icon name="qr" />Scan the code</button>{problem && <p className="error">{problem}</p>}</>;
+    ? <div className="scanner"><video ref={video} playsInline muted /><button type="button" className="btn small" onClick={() => setOpen(false)}>Stop</button></div>
+    : <><button type="button" className="btn wide" onClick={() => setOpen(true)}><Icon name="qr" />Scan the code</button>{problem && <p className="error">{problem}</p>}</>;
 }

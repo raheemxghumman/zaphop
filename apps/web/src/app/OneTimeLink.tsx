@@ -17,7 +17,7 @@ export default function OneTimeLink({ text, onClose }: { text: string; onClose: 
           <p>Whoever opens it first gets it. Then it stops working. Unopened, it lasts 24 hours.</p>
           <Qr value={link} label="QR code for the link" />
           <p className="linkbox">{link}</p>
-          <CopyButton text={link} label="Copy link" className="key volt wide" />
+          <CopyButton text={link} label="Copy link" className="btn primary wide" />
         </>
       ) : (
         <>
@@ -31,8 +31,8 @@ export default function OneTimeLink({ text, onClose }: { text: string; onClose: 
           }} />
           {error && <p className="error" role="alert">{error}</p>}
           <div className="row">
-            <button className="key" onClick={() => picker.current!.click()}>Choose a file</button>
-            <button className="key volt" disabled={busy || (!file && !value.trim())} onClick={() => void run(async () => setLink(await makeDrop(file ?? { text: value })))}>
+            <button className="btn" onClick={() => picker.current!.click()}>Choose a file</button>
+            <button className="btn primary" disabled={busy || (!file && !value.trim())} onClick={() => void run(async () => setLink(await makeDrop(file ?? { text: value })))}>
               {busy ? 'Locking it…' : 'Make the link'}
             </button>
           </div>

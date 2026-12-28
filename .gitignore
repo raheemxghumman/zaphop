@@ -31,3 +31,4 @@ apps/android/android/app/src/main/assets/public/
 .DS_Store
 *.log
 .shots/
+.preview/

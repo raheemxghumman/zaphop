@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     chunkSizeWarningLimit: 900,
   },
+  // Hundreds of tiny icon files; load the few we use directly.
+  optimizeDeps: { exclude: ['@phosphor-icons/react'] },
   worker: { format: 'es' },
   server: { port: 5173, strictPort: true },
 }));

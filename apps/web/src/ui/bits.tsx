@@ -25,10 +25,10 @@ export function Toasts() {
     <div className="toasts" role="status">
       <AnimatePresence>
         {list.map((t) => (
-          <motion.div key={t.id} layout className={`toast ${t.tone ?? ''}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+          <motion.div key={t.id} layout className={`toast ${t.tone ?? ''}`} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
             exit={{ opacity: 0, scale: 0.95 }} transition={{ type: 'spring', stiffness: 480, damping: 30 }}>
             <span>{t.text}</span>
-            {t.action && <button className="key volt small" onClick={() => { t.action!.run(); publish(toasts.filter((x) => x.id !== t.id)); }}>{t.action.label}</button>}
+            {t.action && <button className="btn primary small" onClick={() => { t.action!.run(); publish(toasts.filter((x) => x.id !== t.id)); }}>{t.action.label}</button>}
           </motion.div>
         ))}
       </AnimatePresence>
@@ -49,7 +49,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     <dialog ref={ref} className="sheet" aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => e.target === ref.current && onClose()}>
       <div className="sheet-body">
-        <header><h2>{title}</h2><button className="key small square" aria-label="Close" onClick={onClose}><Icon name="close" /></button></header>
+        <header><h2>{title}</h2><button className="btn small square" aria-label="Close" onClick={onClose}><Icon name="close" /></button></header>
         {children}
       </div>
     </dialog>
@@ -67,7 +67,7 @@ export function Toggle({ label, hint, on, onChange }: { label: string; hint?: st
   );
 }
 
-export function CopyButton({ text, label = 'Copy', className = 'key' }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label = 'Copy', className = 'btn' }: { text: string; label?: string; className?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button className={className} onClick={async () => {
@@ -79,7 +79,7 @@ export function CopyButton({ text, label = 'Copy', className = 'key' }: { text: 
 }
 
 /** Destructive actions ask once, in place, instead of using a browser dialog. */
-export function ConfirmButton({ label, ask, icon, onYes, className = 'key small red' }: {
+export function ConfirmButton({ label, ask, icon, onYes, className = 'btn small danger' }: {
   label: string; ask: string; icon?: IconName; onYes: () => unknown; className?: string;
 }) {
   const [asking, setAsking] = useState(false);
@@ -96,7 +96,7 @@ export function ConfirmButton({ label, ask, icon, onYes, className = 'key small 
 }
 
 export function Qr({ value, label }: { value: string; label: string }) {
-  return <div className="qr" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: renderSVG(value, { border: 2, blackColor: '#0a0d2c', whiteColor: '#fff' }) }} />;
+  return <div className="qr" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: renderSVG(value, { border: 2, blackColor: '#14161a', whiteColor: '#fff' }) }} />;
 }
 
 /** Runs an async action with a busy flag and readable errors. */

@@ -94,7 +94,7 @@ try {
   ok('a file for a closed device arrives when it opens');
 
   await laptop.bringToFront();
-  await laptop.getByRole('button', { name: 'Make a one-time link' }).click();
+  await laptop.getByRole('button', { name: 'One-time link' }).click();
   await laptop.getByLabel('Text for the link').fill('The door code is 4417');
   await laptop.getByRole('button', { name: 'Make the link' }).click();
   const link = await laptop.locator('.linkbox').textContent({ timeout: 15000 });

@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { changePassword, deleteAccount, hasSession, signOut } from '../lib/account';
 import { hop, useHop } from '../lib/hop';
 import { disablePush, enablePush, pushPossible } from '../lib/push';
-import { applyTheme } from '../lib/theme';
+import { switchTheme } from '../lib/theme';
+import { Segmented } from '../ui/Segmented';
 import { isApple, isInstalled } from '../platform/detect';
 import { desktop, embedded, type DesktopSettings } from '../platform/native';
 import { Icon } from '../ui/icons';
@@ -32,17 +33,12 @@ export default function Settings() {
       {desktop && <DesktopBlock />}
       <section className="block">
         <h2>Look</h2>
-        <div className="seg" role="radiogroup" aria-label="Theme">
-          {(['system', 'light', 'dark'] as const).map((t) => (
-            <button key={t} role="radio" aria-checked={prefs.theme === t} className={`key small ${prefs.theme === t ? 'cobalt down' : ''}`} onClick={() => { set({ theme: t }); applyTheme(t); }}>
-              {{ system: 'Match device', light: 'Light', dark: 'Dark' }[t]}
-            </button>
-          ))}
-        </div>
-        <Toggle label="Rabbit animation" on={prefs.motion} onChange={(motion) => set({ motion })} />
+        <Segmented label="Theme" value={prefs.theme} onChange={(t) => switchTheme(t, { clientX: innerWidth / 2, clientY: innerHeight / 2 })}
+          options={[{ value: 'system', label: 'Match device' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+        <Toggle label="Show items moving between devices" on={prefs.motion} onChange={(motion) => set({ motion })} />
       </section>
       <AccountBlock />
-      {isApple && <section className="block call"><div><h2>iPhone Shortcuts</h2><p>Send with a double tap on the back of the phone.</p></div><Link className="key cobalt" to="/app/iphone">Set up</Link></section>}
+      {isApple && <section className="block call"><div><h2>iPhone Shortcuts</h2><p>Send with a double tap on the back of the phone.</p></div><Link className="btn dark" to="/app/iphone">Set up</Link></section>}
       <Feedback />
       <section className="block">
         <h2>Start over</h2>
@@ -69,8 +65,8 @@ function DesktopBlock() {
     <section className="block">
       <h2>Windows</h2>
       <Toggle label="Open when Windows starts" hint="Waits quietly in the tray." on={s.startWithWindows} onChange={(startWithWindows) => change({ startWithWindows })} />
-      <div className="line"><span><b>Received files</b><small>{s.folder}</small></span><button className="key small" onClick={() => void desktop!.pickFolder().then(setS, oops)}>Change</button></div>
-      <Link className="key small" to="/app/offline"><Icon name="wifi" />No internet mode</Link>
+      <div className="line"><span><b>Received files</b><small>{s.folder}</small></span><button className="btn small" onClick={() => void desktop!.pickFolder().then(setS, oops)}>Change</button></div>
+      <Link className="btn small" to="/app/offline"><Icon name="wifi" />No internet mode</Link>
     </section>
   );
 }
@@ -99,7 +95,7 @@ function AccountBlock() {
         <>
           <form className="inline" onSubmit={(e) => { e.preventDefault(); void run(() => changePassword(password)).then((ok) => { if (ok) { setPassword(''); toast('Password changed'); } }); }}>
             <label className="field"><span>New password</span><input className="input" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-            <button className="key" disabled={busy || password.length < 8}>Change</button>
+            <button className="btn" disabled={busy || password.length < 8}>Change</button>
           </form>
           {error && <p className="error" role="alert">{error}</p>}
           <div className="row">
@@ -124,7 +120,7 @@ function Feedback() {
         <label className="field"><span>Message</span><textarea className="input" rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <label className="field"><span>Email, if you want a reply</span><input className="input" type="email" value={contact} onChange={(e) => setContact(e.target.value)} /></label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="key" disabled={busy || !body.trim()}>Send</button>
+        <button className="btn" disabled={busy || !body.trim()}>Send</button>
       </form>
     </section>
   );

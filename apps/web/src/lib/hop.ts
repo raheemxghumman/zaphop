@@ -16,7 +16,7 @@ export let hop: HopClient;
 export async function startHop() {
   hop = new HopClient(backend, await choosePlatform());
   hop.api.getJwt = currentJwt;
-  desktop?.onClipboard((text) => hop.clipboardChanged(text));
+  desktop?.onClipboard((text) => { hop.clipboardChanged(text); desktop!.offline.publish(text); });
 
   document.addEventListener('visibilitychange', () => (document.hidden ? hop.sleep() : hop.wake()));
   window.addEventListener('online', () => hop.wake());

@@ -1,46 +1,46 @@
 /* ZapHop design tokens.
-   Cobalt and volt come from the brand scene: a cobalt keyboard, a volt rabbit. */
+   Aluminium and graphite carry everything; signal orange marks the one thing
+   that moves or matters. Mona Sans is used wide for titles, normal for text. */
 :root {
-  --volt: #ffd91a;
-  --volt-deep: #dba900;
-  --cobalt: #2b3bff;
-  --cobalt-deep: #1b27c4;
-  --ink: #0a0d2c;
-  --red: #e5372b;
-  --green: #0c9c68;
+  --signal: #ff5a1f;
+  --signal-press: #ec4a10;
+  --on-signal: #14161a;
+  --graphite: #14161a;
 
-  --bg: #eef1ff;
+  --bg: #eceef1;
   --surface: #ffffff;
-  --sunk: #e2e7ff;
-  --line: #cfd6fb;
-  --text: #0a0d2c;
-  --muted: #545b86;
-  --link: #2433e6;
-  --field-a: #dfe5ff;
-  --field-b: #c4cdfb;
-  --key-side: #b9c3f5;
+  --raised: #f5f6f8;
+  --line: #dadde3;
+  --line-strong: #bfc4cd;
+  --text: #111317;
+  --muted: #565d69;
+  --signal-text: #b23a08;
+  --good: #14794c;
+  --good-dot: #1fa468;
+  --bad: #bf2430;
+  --lift: 0 1px 2px rgb(17 19 23 / 0.05), 0 8px 24px -12px rgb(17 19 23 / 0.16);
+  --float: 0 2px 6px rgb(17 19 23 / 0.08), 0 24px 60px -20px rgb(17 19 23 / 0.32);
 
-  --display: 'Gabarito Variable', system-ui, sans-serif;
-  --body: 'Onest Variable', system-ui, sans-serif;
-  --r-s: 10px;
-  --r: 16px;
-  --r-l: 24px;
-  --hop: cubic-bezier(0.3, 1.5, 0.5, 1);
-  --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: 'Mona Sans Variable', system-ui, sans-serif;
+  --r-s: 9px;
+  --r: 13px;
+  --r-l: 20px;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #0a0d2c;
-  --surface: #14183f;
-  --sunk: #0f1235;
-  --line: #2a3070;
-  --text: #f1f3ff;
-  --muted: #a3abdc;
-  --link: #a9b4ff;
-  --red: #ff7568;
-  --green: #3ddc9b;
-  --field-a: #1a2058;
-  --field-b: #262e78;
-  --key-side: #080a24;
+  --bg: #0d0f12;
+  --surface: #16191e;
+  --raised: #1e2228;
+  --line: #2a2f37;
+  --line-strong: #454c58;
+  --text: #f1f3f6;
+  --muted: #9ea6b3;
+  --signal-text: #ff8d61;
+  --good: #4fd196;
+  --good-dot: #35c483;
+  --bad: #ff7b80;
+  --lift: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -16px rgb(0 0 0 / 0.8);
+  --float: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 70px -20px rgb(0 0 0 / 0.9);
   color-scheme: dark;
 }

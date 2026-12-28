@@ -17,7 +17,7 @@ export default function People() {
       {spaces.map((s) => <Group key={s.id} space={s} onInvite={() => setInviting(s)} />)}
       <section className="block call">
         <div><h2>Work with other people</h2><p>A workspace is shared. Nothing you copy goes there unless you send it.</p></div>
-        <button className="key cobalt" onClick={() => setMaking(true)}><Icon name="people" />New workspace</button>
+        <button className="btn dark" onClick={() => setMaking(true)}><Icon name="people" />New workspace</button>
       </section>
       {live && <AddDevice space={live} onClose={() => setInviting(null)} />}
       {making && <NewSpace onClose={() => setMaking(false)} onMade={(id) => { setMaking(false); setInviting(hop.space(id) ?? null); }} />}
@@ -37,7 +37,7 @@ function Group({ space, onInvite }: { space: Space; onInvite: () => void }) {
     <section className="block">
       <header>
         <h2>{mine ? 'My devices' : space.name}</h2>
-        {boss && <button className="key small" onClick={onInvite}><Icon name="plus" />{mine ? 'Add' : 'Invite'}</button>}
+        {boss && <button className="btn small" onClick={onInvite}><Icon name="plus" />{mine ? 'Add' : 'Invite'}</button>}
       </header>
       <ul className="people">
         {space.members.map((m) => (
@@ -51,7 +51,7 @@ function Group({ space, onInvite }: { space: Space; onInvite: () => void }) {
         ))}
       </ul>
       {missing.length > 0 && <div className="row">{missing.map((d) => (
-        <button key={d.id} className="key small" onClick={() => void act(hop.api.rpc('add_my_device', { p_space: space.id, p_device: d.id }))}><Icon name="plus" />Add {d.name} here</button>
+        <button key={d.id} className="btn small" onClick={() => void act(hop.api.rpc('add_my_device', { p_space: space.id, p_device: d.id }))}><Icon name="plus" />Add {d.name} here</button>
       ))}</div>}
       {mine && space.members.length > 1 && <p className="muted">Removing a device signs it out at once, wherever it is. Use this if one is lost or stolen.</p>}
       {!mine && boss && <ConfirmButton label="Delete workspace" ask="Delete for everyone?" icon="trash" onYes={() => act(hop.api.rpc('delete_space', { p_space: space.id }))} />}
@@ -73,7 +73,7 @@ function NewSpace({ onClose, onMade }: { onClose: () => void; onMade: (id: strin
         <label className="field"><span>Workspace name</span><input className="input" autoFocus required maxLength={40} value={name} placeholder="Design team" onChange={(e) => setName(e.target.value)} /></label>
         <label className="field"><span>Your name</span><input className="input" required maxLength={40} value={person} onChange={(e) => setPerson(e.target.value)} /><small>So people know whose device is whose.</small></label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="key volt wide" disabled={busy || !name.trim() || !person.trim()}>Create and invite</button>
+        <button className="btn primary wide" disabled={busy || !name.trim() || !person.trim()}>Create and invite</button>
       </form>
     </Sheet>
   );

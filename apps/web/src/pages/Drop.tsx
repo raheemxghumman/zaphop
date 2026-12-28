@@ -29,14 +29,14 @@ export default function Drop() {
           <h1>Something for you</h1>
           <p>{size ? `A file, ${bytes(size)}. ` : ''}It opens once, then it’s gone. Open it when you’re ready to keep it.</p>
           {open.error && <p className="error" role="alert">{open.error}</p>}
-          <button className="key volt wide" disabled={open.busy || look.busy} onClick={() => void open.run(async () => setGot(await takeDrop(code, secret, setPart)))}>
+          <button className="btn primary wide" disabled={open.busy || look.busy} onClick={() => void open.run(async () => setGot(await takeDrop(code, secret, setPart)))}>
             {open.busy ? (size ? `Getting it, ${Math.round((part / size) * 100)}%` : 'Opening…') : 'Open it'}
           </button>
         </>
       ) : got instanceof File ? (
-        <><h1>Here it is</h1><p className="linkbox">{got.name} ({bytes(got.size)})</p><button className="key volt wide" onClick={() => download(got, got.name)}>Save file</button></>
+        <><h1>Here it is</h1><p className="linkbox">{got.name} ({bytes(got.size)})</p><button className="btn primary wide" onClick={() => download(got, got.name)}>Save file</button></>
       ) : (
-        <><h1>Here it is</h1><p className="linkbox said">{got.text}</p><CopyButton text={got.text} className="key volt wide" /></>
+        <><h1>Here it is</h1><p className="linkbox said">{got.text}</p><CopyButton text={got.text} className="btn primary wide" /></>
       )}
       <Link className="textlink" to="/">What is ZapHop?</Link>
     </div><Toasts /></div>

@@ -1,22 +1,34 @@
 import './app.css';
-import { useEffect } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router';
-import { takeOver, useHop, usePaused, hop } from '../lib/hop';
-import { Icon, Mark } from '../ui/icons';
-import { toast, Toasts } from '../ui/bits';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, type MouseEvent } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { takeShared } from '../lib/intake';
+import { hop, takeOver, useHop, usePaused } from '../lib/hop';
+import { sendHome } from '../lib/send';
+import { switchTheme, useDark } from '../lib/theme';
+import { desktop, embedded } from '../platform/native';
+import { oops, toast, Toasts } from '../ui/bits';
+import { Icon, Mark, type IconName } from '../ui/icons';
 import Home from './Home';
-import Welcome from './Welcome';
+import IPhone from './IPhone';
+import Offline from './Offline';
 import People from './People';
 import Settings from './Settings';
-import IPhone from './IPhone';
+import Welcome from './Welcome';
+
+const TABS: { to: string; icon: IconName; label: string }[] = [
+  { to: '/app', icon: 'hop', label: 'Send' }, { to: '/app/people', icon: 'devices', label: 'Devices' }, { to: '/app/settings', icon: 'gear', label: 'Settings' }];
 
 export default function Shell() {
   const { phase, live, server } = useHop();
   const paused = usePaused();
   const go = useNavigate();
+  const { pathname } = useLocation();
+  const dark = useDark();
+  const ready = phase === 'ready';
 
   useEffect(() => hop.on((e) => {
-    if (e.type === 'joined') toast(`${e.name} is in`);
+    if (e.type === 'joined') toast(`${e.name} is connected`);
     else if (e.type === 'removed') { toast('This device was removed.', { tone: 'bad' }); go('/app'); }
     else if (e.type === 'text' && e.copied) { if (!e.entry.auto) toast(`Copied from ${e.entry.peer.name}. Ready to paste.`); }
     else if (e.type === 'text' && hop.space(e.entry.spaceId)?.kind === 'personal') {
@@ -25,35 +37,52 @@ export default function Shell() {
     }
   }), []);
 
-  if (phase === 'loading') return <div className="splash"><Mark size={64} /></div>;
+  // Things handed over by the phone's share sheet or the Windows "Send to" menu.
+  useEffect(() => {
+    if (!ready) return;
+    void takeShared().then((s) => (s.files.length || s.text) && sendHome(s.files, s.text));
+    desktop?.onOpenFiles((list) => void Promise.all(list.map(async (f) => new File([await (await fetch(f.path)).blob()], f.name))).then((f) => sendHome(f), oops));
+  }, [ready]);
+
+  if (phase === 'loading') return <div className="splash"><Mark size={56} /></div>;
   if (paused) {
     return (
-      <div className="splash">
-        <Mark size={64} /><h1>Open in another window</h1>
+      <div className="splash"><Mark size={56} /><h1>Open in another window</h1>
         <p>ZapHop runs in one window at a time, so nothing arrives twice.</p>
-        <button className="key volt" onClick={() => void takeOver()}>Use it here</button>
-      </div>
+        <button className="btn primary" onClick={() => void takeOver()}>Use it here</button></div>
     );
   }
-  if (phase === 'new') return <><Welcome /><Toasts /></>;
+  if (!ready) return <><Welcome /><Toasts /></>;
 
   return (
     <div className="app">
-      <nav className="rail" aria-label="Main">
-        <Link to="/app" className="rail-brand" aria-label="ZapHop"><Mark size={38} /></Link>
-        <NavLink to="/app" end><Icon name="bolt" /><span>Hop</span></NavLink>
-        <NavLink to="/app/people"><Icon name="devices" /><span>Devices</span></NavLink>
-        <NavLink to="/app/settings"><Icon name="gear" /><span>Settings</span></NavLink>
-      </nav>
+      <aside className="side">
+        <Link to={embedded ? '/app' : '/'} className="brand"><Mark size={34} />ZapHop</Link>
+        <nav aria-label="Main">
+          {TABS.map((t) => (
+            <NavLink key={t.to} to={t.to} end={t.to === '/app'}>
+              {({ isActive }) => <>{isActive && <motion.i layoutId="tab" className="tab-on" transition={{ type: 'spring', stiffness: 480, damping: 40 }} />}<Icon name={t.icon} size={22} weight={isActive ? 'fill' : 'regular'} /><span>{t.label}</span></>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="side-end">
+          <p className="link-state" role="status"><i className={live ? 'dot on' : 'dot'} /><span><b>{server!.device.name}</b>{live ? 'Connected' : 'Reconnecting…'}</span></p>
+          <button className="btn small square" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={(e: MouseEvent) => switchTheme(dark ? 'light' : 'dark', e)}><Icon name={dark ? 'sun' : 'moon'} size={18} /></button>
+        </div>
+      </aside>
       <main className="screen">
-        {!live && <p className="offline" role="status">Reconnecting…</p>}
         {server?.config.announcement && <p className="announce">{server.config.announcement}</p>}
-        <Routes>
-          <Route index element={<Home />} />
-          <Route path="people" element={<People />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="iphone" element={<IPhone />} />
-        </Routes>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={pathname} className="view" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.09 } }} transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}>
+            <Routes>
+              <Route index element={<Home />} />
+              <Route path="people" element={<People />} />
+              <Route path="settings" element={<Settings />} />
+              <Route path="iphone" element={<IPhone />} />
+              {desktop && <Route path="offline" element={<Offline />} />}
+            </Routes>
+          </motion.div>
+        </AnimatePresence>
       </main>
       <Toasts />
     </div>

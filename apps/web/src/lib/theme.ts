@@ -20,6 +20,17 @@ const watchAttr = (f: () => void) => {
   m.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   return () => m.disconnect();
 };
+/** Theme change that spreads from the button that was pressed, where supported. */
+export function switchTheme(theme: Prefs['theme'], from?: { clientX: number; clientY: number }) {
+  hop.setPrefs({ theme });
+  const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void> } };
+  if (!doc.startViewTransition || !from || reduced.matches) return applyTheme(theme);
+  const { clientX: x, clientY: y } = from;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  void doc.startViewTransition(() => applyTheme(theme)).ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+    { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+}
 export const useDark = () => useSyncExternalStore(watchAttr, () => document.documentElement.dataset.theme === 'dark');
 export const useReducedMotion = () => useSyncExternalStore(media(reduced), () => reduced.matches);
 export const useWide = (min = 860) => {

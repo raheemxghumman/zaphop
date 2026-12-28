@@ -6,7 +6,7 @@ import { Icon } from '../ui/icons';
 import { oops, toast } from '../ui/bits';
 import OneTimeLink from './OneTimeLink';
 
-export default function Composer({ space, to, onFiles, disabled }: { space: Space; to: string | null; onFiles: (f: File[]) => void; disabled: boolean }) {
+export default function Composer({ space, to, onFiles, disabled, over }: { space: Space; to: string | null; onFiles: (f: File[]) => void; disabled: boolean; over: boolean }) {
   const [text, setText] = useState('');
   const [link, setLink] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -32,19 +32,20 @@ export default function Composer({ space, to, onFiles, disabled }: { space: Spac
   };
 
   return (
-    <div className="composer">
-      <textarea aria-label="Text to send" placeholder={isPhone ? 'Type or paste' : 'Type or paste, or drop a file anywhere'} value={text} rows={text.includes('\n') || text.length > 80 ? 4 : 1}
+    <div className={`composer ${over ? 'over' : ''}`}>
+      <textarea aria-label="Text to send" placeholder={isPhone ? 'Type or paste text' : 'Type or paste text, or drop files anywhere'} value={text} rows={3}
         onChange={(e) => setText(e.target.value)}
         onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); onFiles([...e.clipboardData.files]); } }}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !isPhone && !e.nativeEvent.isComposing) { e.preventDefault(); if (!disabled) send(text); } }} />
       <div className="composer-row">
-        <button className="key small square" aria-label="Send files" title="Send files" onClick={() => picker.current!.click()}><Icon name="clip" /></button>
-        <button className="key small square" aria-label="Make a one-time link" title="Make a one-time link" onClick={() => setLink(true)}><Icon name="link" /></button>
+        <button className="btn small" onClick={() => picker.current!.click()}><Icon name="clip" size={18} />Files</button>
+        <button className="btn small" title="For someone who doesn’t have ZapHop" onClick={() => setLink(true)}><Icon name="link" size={18} />One-time link</button>
         <input ref={picker} type="file" multiple hidden onChange={(e) => { onFiles([...e.target.files!]); e.target.value = ''; }} />
         {text.trim()
-          ? <button className="key volt small go" disabled={disabled} onClick={() => send(text)}>Send<Icon name="send" /></button>
-          : <button className="key volt small go" disabled={disabled} onClick={() => void pasteAndSend()}><Icon name="paste" />Paste and send</button>}
+          ? <button className="btn primary small end" disabled={disabled} onClick={() => send(text)}>Send<Icon name="send" size={17} weight="bold" className="go" /></button>
+          : <button className="btn primary small end" disabled={disabled} onClick={() => void pasteAndSend()}><Icon name="paste" size={18} />Paste and send</button>}
       </div>
+      <div className="drop-hint" aria-hidden={!over}><Icon name="download" size={34} weight="duotone" /><b>Drop to send</b></div>
       {link && <OneTimeLink text={text} onClose={() => setLink(false)} />}
     </div>
   );

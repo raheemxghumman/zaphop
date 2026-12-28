@@ -1,5 +1,4 @@
-import '@fontsource-variable/gabarito';
-import '@fontsource-variable/onest';
+import '@fontsource-variable/mona-sans/wdth.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import { lazy, StrictMode, Suspense } from 'react';

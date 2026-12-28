@@ -1,65 +1,79 @@
-/**
- * One icon set for the whole product, drawn on a 24 px grid.
- * Kept as raw path data so the same shapes can be painted onto the 3D keys.
- */
-export const ICONS = {
-  iphone: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM10.5 5h3',
-  ipad: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM10.5 18h3',
-  android: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2ZM12 5h.01M9.5 18.5h5',
-  windows: 'M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1ZM2.5 18.5h19M12 5v10M4 10h16',
-  mac: 'M5 5h14a1 1 0 0 1 1 1v10H4V6a1 1 0 0 1 1-1ZM2 19h20M10.5 5.8h3',
-  linux: 'M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1ZM2.5 18.5h19M8 8.5l2 1.8-2 1.8M12.5 12H16',
-  browser: 'M4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4ZM3 9h18M6 6.5h.01M8.5 6.5h.01',
-  bolt: 'M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6l1-8Z',
-  copy: 'M9 9h9.5A1.5 1.5 0 0 1 20 10.5V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20v-9.5A1.5 1.5 0 0 1 9 9ZM4.5 15.5A1.5 1.5 0 0 1 3 14V4.5A1.5 1.5 0 0 1 4.5 3H14a1.5 1.5 0 0 1 1.5 1.5',
-  paste: 'M9 3.5h6v3H9zM15 5h2.5A1.5 1.5 0 0 1 19 6.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.500v-13A1.5 1.5 0 0 1 6.5 5H9M9 12h6M9 16h4',
-  clip: 'm20 11-8.3 8.300a5 5 0 0 1-7.1-7.100L13 3.800a3.4 3.4 0 0 1 4.8 4.800l-8.3 8.300a1.7 1.7 0 0 1-2.4-2.400L14.5 7',
-  send: 'M4 12h14M12.5 5.5 19 12l-6.5 6.5',
-  link: 'M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.200a4.5 4.5 0 0 0-6.4-6.400L12 5.600M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.200a4.5 4.5 0 0 0 6.4 6.400l1.2-1.2',
-  plus: 'M12 5v14M5 12h14',
-  check: 'm5 12.5 4.5 4.500L19 7.5',
-  close: 'M6 6l12 12M18 6 6 18',
-  file: 'M6.5 3H14l5 5v11.500a1.5 1.5 0 0 1-1.5 1.500h-11A1.5 1.5 0 0 1 5 19.500v-15A1.5 1.5 0 0 1 6.5 3ZM14 3v5h5',
-  download: 'M12 4v11M7 10.500l5 5 5-5M5 20h14',
-  share: 'M12 15V4M8 7.5 12 3.500l4 4M6 12H5v8.500h14V12h-1',
-  more: 'M6 12h.01M12 12h.01M18 12h.01',
-  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
-  devices: 'M4 5h12v4M4 5v10h8M2.5 18H12M16 9h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z',
-  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 4.300a3.5 3.5 0 0 1 0 6.400M18 14.200a6.5 6.5 0 0 1 3.5 5.8',
-  retry: 'M4.5 12a7.5 7.5 0 1 0 2.3-5.400M4.5 4v4h4',
-  swap: 'M4 8.500h15M15 4.500l4 4-4 4M20 15.500H5M9 11.500l-4 4 4 4',
-  trash: 'M4.5 6.500h15M9.5 6.500V4h5v2.500M6.5 6.500l1 14h9l1-14M10 10.500v6M14 10.500v6',
-  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M18 18h2v2M14 18v2h2',
-  lock: 'M6.5 10.500h11A1.5 1.5 0 0 1 19 12v7.500a1.5 1.5 0 0 1-1.5 1.500h-11A1.5 1.5 0 0 1 5 19.500V12a1.5 1.5 0 0 1 1.5-1.500ZM8 10.500V7.500a4 4 0 0 1 8 0v3',
-  wifi: 'M3 9.500a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.500a4.2 4.2 0 0 1 6 0M12 20h.01',
-  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
-  bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.5 1.500h-15zM10 21h4',
-  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
-  chevron: 'm9 5.5 6.5 6.500L9 18.5',
-  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.500v2M12 19.500v2M2.5 12h2M19.5 12h2M5.3 5.300l1.4 1.400M17.3 17.300l1.4 1.400M5.3 18.700l1.4-1.400M17.3 6.700l1.4-1.4',
-  user: 'M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.500a7.5 7.5 0 0 1 15 0',
-} as const;
+/** Every icon in the product, from the Phosphor family (MIT). */
+import type { Icon as Glyph } from '@phosphor-icons/react';
+import { AndroidLogoIcon as AndroidLogo } from '@phosphor-icons/react/dist/csr/AndroidLogo';
+import { AppleLogoIcon as AppleLogo } from '@phosphor-icons/react/dist/csr/AppleLogo';
+import { ArrowClockwiseIcon as ArrowClockwise } from '@phosphor-icons/react/dist/csr/ArrowClockwise';
+import { ArrowRightIcon as ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
+import { ArrowsLeftRightIcon as ArrowsLeftRight } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight';
+import { BellIcon as Bell } from '@phosphor-icons/react/dist/csr/Bell';
+import { BrowserIcon as Browser } from '@phosphor-icons/react/dist/csr/Browser';
+import { ChartBarIcon as ChartBar } from '@phosphor-icons/react/dist/csr/ChartBar';
+import { CheckIcon as Check } from '@phosphor-icons/react/dist/csr/Check';
+import { ClipboardTextIcon as ClipboardText } from '@phosphor-icons/react/dist/csr/ClipboardText';
+import { CopySimpleIcon as CopySimple } from '@phosphor-icons/react/dist/csr/CopySimple';
+import { DesktopIcon as Desktop } from '@phosphor-icons/react/dist/csr/Desktop';
+import { DeviceMobileIcon as DeviceMobile } from '@phosphor-icons/react/dist/csr/DeviceMobile';
+import { DeviceTabletIcon as DeviceTablet } from '@phosphor-icons/react/dist/csr/DeviceTablet';
+import { DevicesIcon as Devices } from '@phosphor-icons/react/dist/csr/Devices';
+import { DownloadSimpleIcon as DownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple';
+import { ExportIcon as Export } from '@phosphor-icons/react/dist/csr/Export';
+import { FileIcon as File } from '@phosphor-icons/react/dist/csr/File';
+import { GearSixIcon as GearSix } from '@phosphor-icons/react/dist/csr/GearSix';
+import { GithubLogoIcon as GithubLogo } from '@phosphor-icons/react/dist/csr/GithubLogo';
+import { GlobeHemisphereWestIcon as Globe } from '@phosphor-icons/react/dist/csr/GlobeHemisphereWest';
+import { ImageIcon as Image } from '@phosphor-icons/react/dist/csr/Image';
+import { KeyIcon as Key } from '@phosphor-icons/react/dist/csr/Key';
+import { LaptopIcon as Laptop } from '@phosphor-icons/react/dist/csr/Laptop';
+import { LinkSimpleIcon as LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple';
+import { LinuxLogoIcon as LinuxLogo } from '@phosphor-icons/react/dist/csr/LinuxLogo';
+import { LockSimpleIcon as LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple';
+import { MagnifyingGlassIcon as MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { MapPinIcon as MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
+import { MoonIcon as Moon } from '@phosphor-icons/react/dist/csr/Moon';
+import { PaperPlaneTiltIcon as PaperPlaneTilt } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
+import { PaperclipIcon as Paperclip } from '@phosphor-icons/react/dist/csr/Paperclip';
+import { PlusIcon as Plus } from '@phosphor-icons/react/dist/csr/Plus';
+import { QrCodeIcon as QrCode } from '@phosphor-icons/react/dist/csr/QrCode';
+import { SunIcon as Sun } from '@phosphor-icons/react/dist/csr/Sun';
+import { TextAaIcon as TextAa } from '@phosphor-icons/react/dist/csr/TextAa';
+import { TrashIcon as Trash } from '@phosphor-icons/react/dist/csr/Trash';
+import { UserCircleIcon as UserCircle } from '@phosphor-icons/react/dist/csr/UserCircle';
+import { UsersThreeIcon as UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree';
+import { WifiHighIcon as WifiHigh } from '@phosphor-icons/react/dist/csr/WifiHigh';
+import { WindowsLogoIcon as WindowsLogo } from '@phosphor-icons/react/dist/csr/WindowsLogo';
+import { XIcon as X } from '@phosphor-icons/react/dist/csr/X';
+
+const ICONS = {
+  // Devices, by shape
+  iphone: DeviceMobile, ipad: DeviceTablet, android: DeviceMobile, windows: Laptop, mac: Laptop, linux: Desktop, browser: Browser,
+  // Makers
+  apple: AppleLogo, winlogo: WindowsLogo, robot: AndroidLogo, tux: LinuxLogo,
+  // Actions and things
+  hop: PaperPlaneTilt, copy: CopySimple, paste: ClipboardText, clip: Paperclip, send: ArrowRight, link: LinkSimple, plus: Plus, check: Check,
+  close: X, file: File, image: Image, text: TextAa, pin: MapPin, key: Key, download: DownloadSimple, share: Export, gear: GearSix,
+  devices: Devices, people: UsersThree, retry: ArrowClockwise, swap: ArrowsLeftRight, trash: Trash, qr: QrCode, lock: LockSimple,
+  wifi: WifiHigh, globe: Globe, bell: Bell, chart: ChartBar, sun: Sun, moon: Moon, user: UserCircle, search: MagnifyingGlass, github: GithubLogo,
+} satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 20, fill }: { name: IconName; size?: number; fill?: boolean }) {
-  return (
-    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"
-      fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={fill ? 0 : 1.9} strokeLinecap="round" strokeLinejoin="round">
-      <path d={ICONS[name]} />
-    </svg>
-  );
+export function Icon({ name, size = 20, weight = 'regular', className = '' }: {
+  name: IconName; size?: number; weight?: 'light' | 'regular' | 'bold' | 'fill' | 'duotone'; className?: string;
+}) {
+  const G = ICONS[name];
+  return <G className={`icon ${className}`} size={size} weight={name === 'wifi' && weight === 'duotone' ? 'bold' : weight} aria-hidden="true" />;
 }
 
-/** The rabbit with lightning ears, sitting on its key. */
-export function Mark({ size = 32 }: { size?: number }) {
+/** Maker logo that goes with a kind of device. */
+export const makerOf = { iphone: 'apple', ipad: 'apple', mac: 'apple', android: 'robot', windows: 'winlogo', linux: 'tux', browser: 'browser' } as const;
+
+/** One Z, two identical halves: the same thing, here and there. */
+export function Mark({ size = 32, bare }: { size?: number; bare?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="17" fill="#1b27c4" /><rect width="64" height="59" rx="17" fill="#2b3bff" />
-      <path fill="#ffd91a" d="m25 34-9.5-14 6.3-.400L18 5l12 14.5-5.5.600L31 33zM39 34l9.5-14-6.3-.400L46 5 34 19.500l5.5.600L33 33z" />
-      <path fill="#fff" d="M32 28c10.5 0 16 6 16 13.500S42.5 54 32 54s-16-5-16-12.500S21.5 28 32 28Z" />
-      <circle cx="25.5" cy="40.5" r="2.7" fill="#0A0D2C" /><circle cx="38.5" cy="40.5" r="2.7" fill="#0A0D2C" />
-      <path d="M29.8 45.500h4.400L32 48z" fill="#0A0D2C" />
+    <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      {!bare && <rect width="64" height="64" rx="15" fill="#14161a" />}
+      <path className="z1" fill={bare ? 'currentColor' : '#fff'} d="M20.5 11H53L38.4 30.300H20.800L28.6 20.500H20.500Z" />
+      <path className="z2" fill="#ff5a1f" d="M43.5 53H11L25.6 33.700H43.200L35.4 43.500H43.500Z" />
     </svg>
   );
 }

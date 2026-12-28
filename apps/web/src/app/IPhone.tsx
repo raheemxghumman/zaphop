@@ -34,15 +34,15 @@ export default function IPhone() {
         </Step>
       )}
       <Step n={isInstalled ? 1 : 2} title="Get this phone’s code">
-        {code ? <><p className="linkbox">{code}</p><CopyButton text={code} label="Copy code" className="key volt" /><p className="muted">Shown once. Treat it like a password: it can send and receive as this phone.</p></>
+        {code ? <><p className="linkbox">{code}</p><CopyButton text={code} label="Copy code" className="btn primary" /><p className="muted">Shown once. Treat it like a password: it can send and receive as this phone.</p></>
           : <><p>{linked ? 'A Shortcut is already linked. A new code replaces it, and the old one stops working.' : 'The Shortcuts use it to act as this phone.'}</p>
-            <button className="key volt" disabled={busy} onClick={() => void run(async () => { setCode(await hop.api.rpc<string>('shortcut_code')); await hop.refresh(); })}>{linked ? 'Make a new code' : 'Make a code'}</button></>}
+            <button className="btn primary" disabled={busy} onClick={() => void run(async () => { setCode(await hop.api.rpc<string>('shortcut_code')); await hop.refresh(); })}>{linked ? 'Make a new code' : 'Make a code'}</button></>}
         {linked && <ConfirmButton label="Turn Shortcuts off" ask="Stop them working?" onYes={() => hop.api.rpc('shortcut_code', { p_cancel: true }).then(async () => { setCode(''); await hop.refresh(); }, oops)} />}
         {error && <p className="error" role="alert">{error}</p>}
       </Step>
       <Step n={isInstalled ? 2 : 3} title="Add the two Shortcuts">
         {sendUrl && getUrl ? (
-          <><p>Paste your code when each one asks.</p><div className="row"><a className="key volt" href={sendUrl}>Add “Zap”</a><a className="key volt" href={getUrl}>Add “Hop”</a></div></>
+          <><p>Paste your code when each one asks.</p><div className="row"><a className="btn primary" href={sendUrl}>Add “Zap”</a><a className="btn primary" href={getUrl}>Add “Hop”</a></div></>
         ) : code ? (
           <>
             <Recipe name="Zap" what="sends what you copied" link={link('send')} steps={[
@@ -57,7 +57,7 @@ export default function IPhone() {
         ) : <p className="muted">Make a code first.</p>}
       </Step>
       <Step n={isInstalled ? 3 : 4} title="Give them a gesture">
-        <ul className="ways">
+        <ul className="ways-list">
           <li><b>Zap on a double tap</b> Settings, Accessibility, Touch, Back Tap, Double Tap, Zap.</li>
           <li><b>Hop on the Action Button</b> Settings, Action Button, Shortcut, Hop.</li>
           <li><b>No Action Button?</b> Use Back Tap’s Triple Tap for Hop, or add both to your Home Screen.</li>
@@ -74,7 +74,7 @@ function Recipe({ name, what, link, steps }: { name: string; what: string; link:
   return (
     <div className="recipe">
       <h3>{name} <small>{what}</small></h3>
-      <CopyButton text={link} label={`Copy ${name}’s link`} className="key small" />
+      <CopyButton text={link} label={`Copy ${name}’s link`} className="btn small" />
       <ol><li>Open the Shortcuts app, tap +, and name it <b>{name}</b>.</li>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
     </div>
   );

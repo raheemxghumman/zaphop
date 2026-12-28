@@ -37,7 +37,7 @@ export default function AddDevice({ space, onClose }: { space: Space; onClose: (
           <Scanner onCode={(c) => void join(c)} />
           {mine && space.members.length > 1 && <p className="muted">This device leaves its current group of devices and joins the other one.</p>}
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="key volt wide" disabled={busy || codeFrom(typed).length < 6}>Join</button>
+          <button className="btn primary wide" disabled={busy || codeFrom(typed).length < 6}>Join</button>
         </form>
       </Sheet>
     );
@@ -48,11 +48,11 @@ export default function AddDevice({ space, onClose }: { space: Space; onClose: (
       {invite ? <Qr value={joinLink(invite.code)} label="Pairing code" /> : <div className="qr wait" />}
       {mine
         ? <p className="bigcode"><small>or open {origin.replace(/^https?:\/\//, '')} there and type</small><b data-testid="code">{invite ? spaced(invite.code) : '··· ···'}</b></p>
-        : invite && <CopyButton text={joinLink(invite.code)} label="Copy link" className="key volt wide" />}
+        : invite && <CopyButton text={joinLink(invite.code)} label="Copy link" className="btn primary wide" />}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
-        {mine && <button className="key small" onClick={() => setEnter(true)}>I have a code from the other device</button>}
-        {mine && <Link to="/app/iphone" className="key small">iPhone Shortcuts</Link>}
+        {mine && <button className="btn small" onClick={() => setEnter(true)}>I have a code from the other device</button>}
+        {mine && <Link to="/app/iphone" className="btn small">iPhone Shortcuts</Link>}
       </div>
     </Sheet>
   );

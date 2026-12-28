@@ -27,7 +27,7 @@ export function Columns({ title, data, format = plain }: { title: string; data: 
           {at !== null && <rect x={at * slot} y="0" width={slot} height={H} className="hover" />}
           {data.map((d, i) => {
             const h = d.value ? Math.max(3, (d.value / top) * (H - 6)) : 0, r = Math.min(4, w / 2, h), x = i * slot + (slot - w) / 2;
-            return h > 0 && <path key={d.day} className={at !== null && at !== i ? 'dim' : ''} d={`M${x} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`} />;
+            return h > 0 && <path key={d.day} className={at === i ? 'at' : ''} d={`M${x} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`} />;
           })}
           <text x="0" y={H + 16}>{date(data[0]!.day)}</text><text x={W} y={H + 16} textAnchor="end">{date(data.at(-1)!.day)}</text>
         </svg>
