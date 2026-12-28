@@ -35,3 +35,4 @@ apps/android/android/app/src/main/assets/public/
 
 # Built Shortcuts
 apps/shortcuts/unsigned/
+.kotlin/
