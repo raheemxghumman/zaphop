@@ -1,10 +1,11 @@
 import './app.css';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, type MouseEvent } from 'react';
+import { motion } from 'motion/react';
+import { useEffect, useLayoutEffect, type MouseEvent } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { takeShared } from '../lib/intake';
 import { hop, takeOver, useHop, usePaused } from '../lib/hop';
 import { sendHome } from '../lib/send';
+import { repaintOnReturn } from '../lib/repaint';
 import { switchTheme, useDark } from '../lib/theme';
 import { android } from '../platform/android';
 import { desktop, embedded } from '../platform/native';
@@ -37,6 +38,15 @@ export default function Shell() {
       toast(`Text from ${e.entry.peer.name}`, { action: { label: 'Copy', run: () => void hop.copy(e.entry.text!) } });
     }
   }), []);
+
+  // Every tab starts at its top. The page scrolls on phones, `.screen` on wider windows.
+  useLayoutEffect(() => {
+    const top = () => { for (const el of [document.scrollingElement, document.querySelector('.screen')]) el?.scrollTo({ top: 0, behavior: 'instant' }); };
+    top();
+    const again = requestAnimationFrame(top); // a scroll that was still gliding may move it once more
+    return () => cancelAnimationFrame(again);
+  }, [pathname]);
+  useEffect(repaintOnReturn, []);
 
   // Things handed over by the phone's share sheet or the Windows "Send to" menu.
   useEffect(() => {
@@ -73,17 +83,15 @@ export default function Shell() {
       </aside>
       <main className="screen">
         {server?.config.announcement && <p className="announce">{server.config.announcement}</p>}
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={pathname} className="view" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.09 } }} transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}>
-            <Routes>
-              <Route index element={<Home />} />
-              <Route path="people" element={<People />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="iphone" element={<IPhone />} />
-              {desktop && <Route path="offline" element={<Offline />} />}
-            </Routes>
-          </motion.div>
-        </AnimatePresence>
+        <div key={pathname} className="view">
+          <Routes>
+            <Route index element={<Home />} />
+            <Route path="people" element={<People />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="iphone" element={<IPhone />} />
+            {desktop && <Route path="offline" element={<Offline />} />}
+          </Routes>
+        </div>
       </main>
       <Toasts />
     </div>

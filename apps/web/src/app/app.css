@@ -5,7 +5,10 @@
 .side nav { display: grid; gap: 3px; } .side nav a { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.68rem 0.8rem; border-radius: 12px; font-weight: 540; color: var(--muted); text-decoration: none; transition: color 0.2s; } .side nav a > *:not(.tab-on) { position: relative; } .side nav a:hover, .side nav a.active { color: var(--text); } .side nav a.active .icon { color: var(--signal); }
 .tab-on { position: absolute; inset: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--lift); }
 .side-end { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: auto; } .link-state { display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding-left: 0.6rem; font-size: 0.88rem; line-height: 1.35; color: var(--muted); } .link-state span { min-width: 0; } .link-state b { display: block; font-weight: 580; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.screen { position: relative; min-width: 0; overflow-y: auto; } .view { min-height: 100%; } .announce { padding: 0.6rem 1.2rem; background: var(--signal); color: var(--on-signal); font-weight: 540; text-align: center; }
+.screen { position: relative; min-width: 0; overflow-y: auto; } .view { min-height: 100%; animation: view-in 0.34s var(--out); }
+/* Never starts from invisible: if a phone stops the animation, the page is still there. */
+@keyframes view-in { from { opacity: 0.45; transform: translateY(8px); } }
+ .announce { padding: 0.6rem 1.2rem; background: var(--signal); color: var(--on-signal); font-weight: 540; text-align: center; }
 
 .home { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); height: 100dvh; }
 .deck { display: flex; flex-direction: column; gap: 1.1rem; min-height: 0; overflow-y: auto; padding: 1.5rem clamp(1.2rem, 3vw, 2.4rem) 2rem; } .deck > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; min-height: 42px; } .deck h1 { font-size: 1.7rem; } .deck > header .btn { margin-left: auto; }
@@ -54,7 +57,10 @@ form { display: grid; gap: 1rem; width: 100%; } form .btn:not(.wide) { justify-s
 
 @media (max-width: 1020px) and (min-width: 861px) { .app { grid-template-columns: 76px minmax(0, 1fr); } .side .brand { font-size: 0; padding-left: 0.3rem; } .side nav a { justify-content: center; } .side nav span, .link-state span { display: none; } .side-end { flex-direction: column; } .link-state { padding: 0; } }
 @media (max-width: 860px) {
-  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } .side { display: contents; } .side .brand { grid-area: 1 / 1; padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.5rem; } .side-end { grid-area: 1 / 1; justify-self: end; margin: 0; padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.5rem; } .link-state b { display: none; }
+  /* The page itself scrolls. iOS can leave a scrolling box inside the page blank. */
+  .app { grid-template: auto 1fr auto / minmax(0, 1fr); height: auto; min-height: 100dvh; } .screen { overflow: visible; }
+  .side .brand, .side-end { position: sticky; z-index: 20; top: 0; } .side .brand { background: var(--bg); } .side-end { z-index: 21; } .side nav { position: sticky; z-index: 20; bottom: 0; }
+  .side { display: contents; } .side .brand { grid-area: 1 / 1; padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.5rem; } .side-end { grid-area: 1 / 1; justify-self: end; margin: 0; padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.5rem; } .link-state b { display: none; }
   .screen { grid-row: 2; } .side nav { grid-row: 3; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; padding: 0.4rem 0.7rem calc(0.4rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); } .side nav a { flex-direction: column; gap: 0.15rem; padding: 0.45rem 0; font-size: 0.8rem; } .tab-on { background: var(--raised); box-shadow: none; }
   .home { display: block; height: auto; } .deck { overflow: visible; padding: 0.7rem 1rem 1.3rem; gap: 0.9rem; } .deck h1 { font-size: 1.45rem; } .tiles { grid-template-columns: 1fr 1fr; gap: 0.6rem; } .tile { gap: 0.8rem; padding: 0.9rem; } .composer textarea { min-height: 92px; }
   .feed { overflow: visible; border-left: 0; border-top: 1px solid var(--line); padding: 1rem 1rem 2rem; background: none; } .page { padding: 0.8rem 1rem 2.5rem; } .block { padding: 1.2rem; } .block.call { grid-template-columns: 1fr; }

@@ -21,7 +21,8 @@ let win, tray, blocker, quitting = false;
 let pendingFiles = [];
 let pageReady = false;
 
-app.setAppUserModelId('app.zaphop.desktop');
+// Runs from source get their own identity, or Windows shows Electron's name and icon for the installed app.
+app.setAppUserModelId(app.isPackaged ? 'app.zaphop.desktop' : 'app.zaphop.desktop.dev');
 if (process.env.ZAPHOP_DATA) app.setPath('userData', process.env.ZAPHOP_DATA); // separate identity for tests
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 

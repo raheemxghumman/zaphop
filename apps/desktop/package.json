@@ -1,7 +1,7 @@
 {
   "name": "@zaphop/desktop",
   "productName": "ZapHop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Copy on one device, paste on another.",

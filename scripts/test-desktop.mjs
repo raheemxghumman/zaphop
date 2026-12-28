@@ -22,6 +22,10 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const gift = path.join(data, 'sent from explorer.txt');
 fs.writeFileSync(gift, 'hello from the Send to menu');
 
+// Showing a notification makes Electron add itself to the Start menu. Not left behind, unless it was there.
+const entry = path.join(process.env.APPDATA, 'Microsoft/Windows/Start Menu/Programs/Electron.lnk');
+const hadEntry = fs.existsSync(entry);
+
 const app = await _electron.launch({
   executablePath: path.join(root, 'node_modules/electron/dist/electron.exe'),
   args: [path.join(root, 'apps/desktop'), '--hidden'], env: { ...process.env, ZAPHOP_DATA: data, ZAPHOP_HOST: '127.0.0.1' },
@@ -159,5 +163,6 @@ try {
   }
   await browser.close();
   await app.evaluate(({ app: a }) => a.exit(0)).catch(() => {});
+  if (!hadEntry) fs.rmSync(entry, { force: true });
   setTimeout(() => { fs.rmSync(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); process.exit(); }, 1500);
 }

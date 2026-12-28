@@ -2,7 +2,7 @@
 .landing h2 { font-size: clamp(2rem, 4.2vw, 3.3rem); }
 .landing section > header p, .files header p, .teams > div > p { margin-top: 0.9rem; color: var(--muted); font-size: 1.12rem; max-width: 36rem; }
 .landing main > section { padding-block: clamp(3.8rem, 8vw, 7rem); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+.landing .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
 
 .nav { position: sticky; z-index: 30; top: 0; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); }
 .nav > div { position: relative; display: flex; align-items: center; height: 68px; }
@@ -19,15 +19,15 @@
 .pair { position: relative; height: 33em; transform-style: preserve-3d; }
 .laptop { position: absolute; right: 0; top: 2.2em; width: 33em; }
 .lid { position: relative; padding: 0.7em; border-radius: 1.15em 1.15em 0.3em 0.3em; background: #0b0c0e; box-shadow: 0 0 0 1px #4a4e56, 0 0 0 2.5px #1d1f24, var(--float); }
-.screen { height: 20em; border-radius: 0.55em; background: var(--surface); padding: 1em 1.3em; display: flex; flex-direction: column; color: var(--text); overflow: hidden; }
+.demo .screen { height: 20em; border-radius: 0.55em; background: var(--surface); padding: 1em 1.3em; display: flex; flex-direction: column; color: var(--text); overflow: hidden; }
 .bar-top { display: flex; gap: 0.42em; align-items: center; margin: -0.1em -0.3em 0.9em; } .bar-top i { width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--line-strong); } .bar-top span { margin: auto; font-size: 0.82em; font-weight: 560; color: var(--muted); translate: -1.4em 0; }
 .base { position: relative; height: 0.95em; margin: 0 -2.1em; border-radius: 0.15em 0.15em 1em 1em; background: linear-gradient(#d3d7dd, #a5abb5 45%, #7c828d); box-shadow: 0 1.6em 2.4em -1em rgb(17 19 23 / 0.4); } .base::before { content: ''; position: absolute; inset: 0 41% auto; height: 0.38em; border-radius: 0 0 0.5em 0.5em; background: #8f959f; }
 [data-theme='dark'] .base { background: linear-gradient(#5b616b, #3b4048 45%, #23262b); } [data-theme='dark'] .base::before { background: #2a2d33; }
 .doc { display: grid; gap: 0.55em; padding-left: 9.7em; } .doc > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: center; } .doc dt { font-size: 0.9em; color: var(--muted); }
 .doc dd { height: 2.55em; border-radius: 0.6em; border: 1.5px dashed var(--line-strong); display: flex; align-items: center; transition: border-color 0.3s, background 0.3s; } .doc dd.full { border: 1.5px solid transparent; background: var(--raised); }
 .doc dd span { display: flex; align-items: center; gap: 0.5em; width: 100%; padding: 0 0.8em; font-weight: 540; font-size: 0.95em; white-space: nowrap; overflow: hidden; } .doc dd .icon { margin-left: auto; color: var(--good); } .doc img { width: 2.3em; height: 1.55em; border-radius: 0.3em; object-fit: cover; }
-.screen form { display: flex; gap: 0.5em; margin: auto 0 0.1em 9.7em; } .screen input { flex: 1; min-width: 0; height: 2.6em; font-size: 0.92em; padding: 0 0.9em; border: 1px solid var(--line); border-radius: 0.7em; background: var(--raised); outline: 0; } .screen input:focus { border-color: var(--signal); } .screen input::placeholder { color: var(--muted); }
-.screen form button { width: 2.5em; height: 2.4em; border-radius: 0.65em; display: grid; place-items: center; background: var(--signal); color: var(--on-signal); transition: opacity 0.2s, transform 0.2s; } .screen form button:disabled { opacity: 0.35; } .screen form button:active { transform: scale(0.92); }
+.demo .screen form { display: flex; gap: 0.5em; margin: auto 0 0.1em 9.7em; } .demo .screen input { flex: 1; min-width: 0; height: 2.6em; font-size: 0.92em; padding: 0 0.9em; border: 1px solid var(--line); border-radius: 0.7em; background: var(--raised); outline: 0; } .demo .screen input:focus { border-color: var(--signal); } .demo .screen input::placeholder { color: var(--muted); }
+.demo .screen form button { width: 2.5em; height: 2.4em; border-radius: 0.65em; display: grid; place-items: center; background: var(--signal); color: var(--on-signal); transition: opacity 0.2s, transform 0.2s; } .demo .screen form button:disabled { opacity: 0.35; } .demo .screen form button:active { transform: scale(0.92); }
 .phone { position: absolute; left: 0; top: 0; width: 15.2em; height: 31.5em; padding: 0.32em; border-radius: 2.9em; background: linear-gradient(135deg, #dadde2, #8d939d 28%, #c9cdd4 52%, #7d838d 78%, #b9bec6); box-shadow: var(--float), 0 40px 70px -30px rgb(17 19 23 / 0.55); transform: translateZ(46px); }
 [data-theme='dark'] .phone { background: linear-gradient(135deg, #7c828c, #3e434b 28%, #6b717b 52%, #33373e 78%, #595f68); }
 .phone::before, .phone::after { content: ''; position: absolute; width: 0.18em; border-radius: 2px; background: #858b95; } .phone::before { left: -0.14em; top: 7em; height: 2.6em; } .phone::after { right: -0.14em; top: 8.4em; height: 3.8em; }
@@ -83,7 +83,7 @@ kbd { display: inline-grid; place-items: center; min-width: 52px; height: 48px; 
 @media (max-width: 860px) {
   .landing main > .hero, .landing main > .teams, .landing main > .privacy, .ways, .lanes { grid-template-columns: minmax(0, 1fr); }
   .landing main > .hero { padding-block: 2.2rem 3rem; min-height: 0; gap: 2.4rem; } .hero-copy .btn { flex: 1 1 auto; } .hero h1 { font-size: clamp(3.1rem, 15.5vw, 4.6rem); }
-  .demo { font-size: min(3.2vw, 17px); } .pair { height: 45em; transform: none !important; } .laptop { right: 1.9em; left: 1.9em; top: 0; width: auto; } .screen { height: 20.5em; } .doc, .screen form { padding-left: 0; margin-left: 0; }
+  .demo { font-size: min(3.2vw, 17px); } .pair { height: 45em; transform: none !important; } .laptop { right: 1.9em; left: 1.9em; top: 0; width: auto; } .demo .screen { height: 20.5em; } .doc, .demo .screen form { padding-left: 0; margin-left: 0; }
   .phone { left: 50%; margin-left: -9em; width: 18em; top: 22.6em; height: 22.4em; transform: none; border-radius: 2.9em 2.9em 0 0; padding-bottom: 0; mask-image: linear-gradient(#000 88%, transparent); } .glass { border-radius: 2.6em 2.6em 0 0; border-bottom: 0; } .demo-hint { position: static; width: auto; max-width: none; text-align: center; margin-top: 0.6rem; }
   .privacy dl { grid-template-columns: 1fr; gap: 1.8rem; }
 }
